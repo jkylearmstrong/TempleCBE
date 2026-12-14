@@ -36,7 +36,7 @@ rossi_data <- function(format = c("csv", "sas")) {
     if (is.null(path)) {
       stop("Could not locate recid.sas7bdat.", call. = FALSE)
     }
-    return(tibble::as_tibble(haven::read_sas(path)))
+    return(tibble::as_tibble(drop_haven_meta(haven::read_sas(path))))
   }
 
   path <- locate_package_path("extdata", "rossi.csv")
@@ -65,6 +65,12 @@ rossi_data <- function(format = c("csv", "sas")) {
 #' @param format `"auto"` (default: infer from the extension), `"sas7bdat"`,
 #'   `"xpt"` (SAS Version 5 transport, the FDA submission format), or, for
 #'   reading only, `"csv"`.
+#' @param keep_meta For [read_sas_data()]: keep the `haven_meta` attribute
+#'   that `haven` (>= 2.6.0) attaches to the data frame and to every column
+#'   (SAS formats, widths, file timestamps; see `haven::meta()`)? Default
+#'   `FALSE` drops it, so a data set read back from SAS compares equal to the
+#'   data frame that was written. Set `TRUE` when you will write the data back
+#'   to SAS and want `haven` to carry the formats over.
 #' @param ... Passed to [haven::read_sas()] / [haven::read_xpt()] when reading
 #'   (for example `col_select`), or to [haven::write_sas()] /
 #'   [haven::write_xpt()] when writing.
@@ -73,7 +79,10 @@ rossi_data <- function(format = c("csv", "sas")) {
 #' `haven` preserves SAS variable labels, formats and date/time classes as R
 #' attributes. [read_sas_data()] additionally converts SAS date variables
 #' (class `Date` already, from `haven`) and leaves SAS datetimes as
-#' `POSIXct`; it does not strip labels. SAS missing values (`.`, `.A`--`.Z`)
+#' `POSIXct`; it does not strip labels. It does drop the `haven_meta`
+#' attribute that `haven` 2.6.0 added (unless `keep_meta = TRUE`): that S7
+#' object differs between a read and the data that was written, so without
+#' this step `all.equal()` on a round trip fails on metadata alone. SAS missing values (`.`, `.A`--`.Z`)
 #' arrive as `NA`; SAS special missing values are not distinguished on the
 #' way in, matching the parity boundary in [sas_parity_boundary()] - see the
 #' `PROC COMPARE` row there.
@@ -105,8 +114,11 @@ rossi_data <- function(format = c("csv", "sas")) {
 #'   nrow(back)
 #' }
 #' }
-read_sas_data <- function(path, format = c("auto", "sas7bdat", "xpt", "csv"), ...) {
+read_sas_data <- function(path, format = c("auto", "sas7bdat", "xpt", "csv"), ..., keep_meta = FALSE) {
   format <- match.arg(format)
+  if (!is.logical(keep_meta) || length(keep_meta) != 1L || is.na(keep_meta)) {
+    stop("`keep_meta` must be TRUE or FALSE.", call. = FALSE)
+  }
   if (!is.character(path) || length(path) != 1L || !nzchar(path) || !file.exists(path)) {
     stop("`path` must be the path of an existing file.", call. = FALSE)
   }
@@ -128,7 +140,24 @@ read_sas_data <- function(path, format = c("auto", "sas7bdat", "xpt", "csv"), ..
   } else {
     haven::read_xpt(path, ...)
   }
+  if (!keep_meta) {
+    out <- drop_haven_meta(out)
+  }
   tibble::as_tibble(out)
+}
+
+# Removes the `haven_meta` attribute (haven >= 2.6.0) from a data frame and
+# its columns. Only that attribute: labels, value labels and the legacy
+# `format.sas` attributes of older haven versions are left alone. Written
+# without haven::zap_meta() so it works whatever haven version is installed.
+drop_haven_meta <- function(data) {
+  attr(data, "haven_meta") <- NULL
+  for (j in seq_along(data)) {
+    if (!is.null(attr(data[[j]], "haven_meta", exact = TRUE))) {
+      attr(data[[j]], "haven_meta") <- NULL
+    }
+  }
+  data
 }
 
 #' @rdname read_sas_data
