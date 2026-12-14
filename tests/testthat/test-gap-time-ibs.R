@@ -516,3 +516,17 @@ test_that("gap-mode checkpoint fingerprints changed with the gap IBS (B2)", {
   expect_null(canonicalize_dots_for_hash(list(recurrent = "first"))$gap_scoring)
   expect_null(canonicalize_dots_for_hash(list())$gap_scoring)
 })
+
+test_that("glmnet_IBS gap mode scores gap IBS on the legacy cv.glmnet engine (B2)", {
+  skip_if_no_coxnet_deps()
+  long <- gtibs_recurrent(n = 90, seed = 5)
+  set.seed(5)
+  split <- rsample::group_initial_split(long, group = subject_id)
+  res <- suppressWarnings(glmnet_IBS(
+    split, alpha = 1, recipe = gtibs_recipe(long), feature_names = c("x1", "x2"),
+    internal_folds = 3, id_col = "subject_id", tune_engine = "cv.glmnet",
+    cox.ties = "breslow", recurrent = "gap"
+  ))
+  expect_true(all(is.finite(res$IBS) & res$IBS >= 0 & res$IBS <= 1))
+  expect_true(all(res$gap_concordance > 0.4 & res$gap_concordance < 0.95))
+})
