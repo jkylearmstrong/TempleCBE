@@ -19,17 +19,55 @@
 #'   file: use a directory that only you (or a process you trust) can write to.
 #'   A checkpoint that cannot be read, and a checkpoint that cannot be written
 #'   (full disk, no permission), give a warning that names the file.
-#' @param key Optional vector or function producing safe, unique character keys
+#' @param key Optional vector or function producing unique character keys
 #'   for each element of `.x`. Defaults to names of `.x`, or `item_0001`, `item_0002`, etc.
+#'   Each key names a checkpoint file: characters outside `[A-Za-z0-9._-]` are
+#'   replaced by `_` and a short hash of the original key is appended, so
+#'   `"a/b"` and `"a_b"` get different files. With a `checkpoint_dir`, keys
+#'   that would share a file (duplicates, or keys differing only in case, which
+#'   collide on Windows and macOS) are an error.
 #' @param fingerprint Optional character vector of pre-computed fingerprints
 #'   per item, or a function `function(x, ...)` returning a fingerprint string.
-#'   When `NULL`, fingerprints are derived from `.x[[i]]`, `.f`, `...`, and package version.
+#'   This replaces the default fingerprint entirely: use it when you need full
+#'   control over what invalidates a checkpoint. See "Fingerprints" below for
+#'   the default.
+#' @param fingerprint_ignore Character vector of variable names to leave out
+#'   of the default fingerprint's captured values (see "Fingerprints"): for a
+#'   captured object that changes on every run without changing the results
+#'   (a log connection, a timestamp, a progress counter), or one too large to
+#'   hash. Ignored when `fingerprint` is supplied.
 #' @param shard Optional integer vector `c(i, n)` or string `"i/n"` with `1 <= i <= n`:
 #'   evaluate shard `i` of `n`. Anything else is an error.
 #' @param checkpoint_mismatch Action when an existing checkpoint file has a
 #'   mismatched fingerprint: `"recompute"` (default), `"overwrite"`, or `"error"`.
 #' @param progress Logical (default `FALSE`). Display progress indication.
 #' @return A list of evaluated (or loaded) results with names preserved from `.x`.
+#' @section Fingerprints:
+#' A cached result is reused only when its fingerprint matches. By default the
+#' fingerprint of item `i` is a SHA-256 hash of:
+#' \itemize{
+#'   \item `.x[[i]]` and the `...` arguments;
+#'   \item the code of `.f` (formals and body, without comments or source
+#'   references);
+#'   \item the values `.f` captures: every free variable of `.f` that resolves
+#'   to the global environment or to an enclosing function's frame (so
+#'   `k <- 2; f <- function(x) x * k` recomputes after `k <- 3`), followed
+#'   through captured helper functions up to five levels deep. Variables `.f`
+#'   assigns with `<<-` (a call counter) are state, not inputs, and are left
+#'   out; a captured environment or R6 object is not hashed by its contents;
+#'   \item the code of package functions `.f` calls directly (by name or as
+#'   `pkg::fun`), one level deep, base R excluded;
+#'   \item the checkpoint schema version and the seed scheme.
+#' }
+#' It does not include the TempleCBE (or any other package) version, global
+#' options, environment variables, files `.f` reads, the contents of captured
+#' environments, or the internals of package functions beyond the first level.
+#' When results depend on those, pass them in `...`, or supply your own
+#' `fingerprint` (for example including `packageVersion("pkg")` or a file's
+#' hash). The checkpoint schema version is bumped by hand when a TempleCBE
+#' change alters what a cached checkpoint contains or means; a release that
+#' does not leaves cached work valid. Because `serialize()` output records the
+#' R version, upgrading R also recomputes.
 #' @seealso [collect_checkpoints()], [clean_checkpoints()], [tune_grid_checkpointed()]
 #' @export
 #' @examples
@@ -48,8 +86,12 @@ checkpoint_map <- function(.x,
                            fingerprint = NULL,
                            shard = NULL,
                            checkpoint_mismatch = c("recompute", "overwrite", "error"),
-                           progress = FALSE) {
+                           progress = FALSE,
+                           fingerprint_ignore = character()) {
   checkpoint_mismatch <- resolve_checkpoint_mismatch(checkpoint_mismatch)
+  if (!is.character(fingerprint_ignore) || anyNA(fingerprint_ignore)) {
+    stop("`fingerprint_ignore` must be a character vector of variable names.", call. = FALSE)
+  }
   n <- length(.x)
   if (n == 0L) {
     return(list())
@@ -73,7 +115,7 @@ checkpoint_map <- function(.x,
   } else {
     sprintf("item_%04d", seq_len(n))
   }
-  safe_keys <- gsub("[^A-Za-z0-9._-]", "_", keys)
+  safe_keys <- checkpoint_safe_keys(keys, fn = "checkpoint_map", what = "key", check_unique = !is.null(checkpoint_dir))
 
   # Checkpoint directory
   if (!is.null(checkpoint_dir)) {
@@ -97,17 +139,24 @@ checkpoint_map <- function(.x,
   } else {
     # The mapped function is part of the fingerprint: without it, changing
     # `.f` silently reuses the previous function's cached results (R7-03).
-    # Deparse the (already `as_function()`-converted) function so the
-    # fingerprint covers its formals and body; a user-supplied `fingerprint`
-    # argument bypasses this path entirely.
-    f_repr <- paste(deparse(.f), collapse = "\n")
+    # Its code is hashed without source references, and so are the values it
+    # captures from enclosing frames or the global environment and the code
+    # of the package functions it calls (one level): a code-only hash missed
+    # `k <- 2` -> `k <- 3` for `function(x) x * k`. A user-supplied
+    # `fingerprint` argument bypasses this path entirely.
+    f_repr <- function_code_repr(.f)
+    f_globals <- function_globals_fingerprint(.f, ignore = fingerprint_ignore)
+    # Functions passed in `...` are hashed by code: a serialized closure
+    # carries source references that differ between sessions.
+    dots_fp <- lapply(dots, function(d) if (is.function(d)) list(code = function_code_repr(d), globals = function_globals_fingerprint(d, ignore = fingerprint_ignore)) else d)
     vapply(seq_len(n), function(i) {
       payload <- list(
         schema = ckpt_schema,
         seed_scheme = current_seed_scheme(),
         item = .x[[i]],
         f = f_repr,
-        dots = dots
+        f_globals = f_globals,
+        dots = dots_fp
       )
       paste0(as.character(openssl::sha256(serialize(payload, NULL))), collapse = "")
     }, character(1))
@@ -614,8 +663,10 @@ checkpointed_resamples <- function(resamples,
   }
 
   n_splits <- nrow(resamples)
-  fold_ids <- if ("id" %in% names(resamples)) resamples$id else sprintf("Resample%02d", seq_len(n_splits))
-  safe_ids <- gsub("[^A-Za-z0-9._-]", "_", fold_ids)
+  # Every id column: the splits of repeated CV share `id` ("Repeat1") and
+  # differ only in `id2`, so `id` alone sent them all to one file.
+  fold_ids <- resample_split_ids(resamples)
+  safe_ids <- checkpoint_safe_keys(fold_ids, fn = fn, what = "resample id")
 
   if (!dir.exists(checkpoint_dir)) {
     dir.create(checkpoint_dir, recursive = TRUE, showWarnings = FALSE)
@@ -919,7 +970,7 @@ workflow_map_checkpointed <- function(object,
 
   n_wflow <- nrow(object)
   wflow_ids <- object$wflow_id
-  safe_ids <- gsub("[^A-Za-z0-9._-]", "_", wflow_ids)
+  safe_ids <- checkpoint_safe_keys(wflow_ids, fn = "workflow_map_checkpointed", what = "wflow_id")
 
   active_mask <- shard_active_mask(n_wflow, validate_shard_spec(shard))
 

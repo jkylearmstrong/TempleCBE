@@ -23,6 +23,7 @@ Depends:
     R (>= 4.2.0)
 Imports:
     broom,
+    codetools,
     corrplot,
     dplyr (>= 1.1.0),
     exact2x2,
