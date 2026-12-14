@@ -1,13 +1,11 @@
-# TempleCBE (development version)
+# TempleCBE 0.14.0
+
+Gap-time integrated Brier score for recurrent events, and the fixes and validation adapters from the round-6 review of 0.13.0.
 
 ## Continuous integration
 
 * **Weekly dependency-drift check.** A new `dependency-drift` workflow runs R CMD check every week (and after each CI image build) against the dependencies as they are now: in the newest CI image with every package upgraded, and on R 4.2, the oldest R that `DESCRIPTION` allows, with the Imports. Until now a breaking dependency release (such as haven's `haven_meta` attribute) was found by r-universe, and the R 4.2 floor was never tested. A failed scheduled run opens an issue labelled `dependency-drift`.
 * **One copy of the CI image pin.** The pinned CI image is now written once, in `.github/ci-image`, instead of four times across `R-CMD-check.yaml` and `test-coverage.yaml`. The drift run's summary prints the line to put there when the newest image has passed.
-
-# TempleCBE 0.14.0
-
-Gap-time integrated Brier score for recurrent events, and the fixes and validation adapters from the round-6 review of 0.13.0.
 
 ## New features
 

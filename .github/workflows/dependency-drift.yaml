@@ -8,10 +8,11 @@
 #   with every dependency upgraded to its newest version. When it passes, its summary prints the line
 #   to put in .github/ci-image to move the pinned CI to that image.
 # * r-floor: R CMD check on the oldest R that DESCRIPTION allows (Depends: R (>= 4.2.0)) with the
-#   hard dependencies (Imports) at their newest versions that install there. Suggests are left out:
-#   several (FactoMineR, rms, Deriv) need a newer R, so those tests skip, as they would for a user on
-#   R 4.2. If this job fails because a dependency no longer installs on R 4.2, raise the floor in
-#   DESCRIPTION (and here) rather than leave a promise CI does not keep.
+#   hard dependencies (Imports) at their newest versions that install there, plus every Suggests
+#   package that still installs on that R. Some (FactoMineR, rms, Deriv in 2026-12) need a newer R;
+#   the job lists them, and their tests must skip, as they would for a user on R 4.2. If an Import
+#   no longer installs on R 4.2, raise the floor in DESCRIPTION (and here) rather than leave a
+#   promise CI does not keep.
 #
 # It runs on Tuesdays (after Monday's image build), after each ci-image build on master, by hand, and
 # on pull requests that change DESCRIPTION, the pinned image or this file. A failed scheduled run opens
@@ -99,7 +100,7 @@ jobs:
       LC_ALL: C.UTF-8
       LANGUAGE: en_US:en
       TESTTHAT_PARALLEL: "FALSE"
-      # Suggests are not installed (see the top of this file); tests that need one skip
+      # some Suggests do not install on this R (see the top of this file); tests that need one skip
       _R_CHECK_FORCE_SUGGESTS_: "false"
 
     steps:
@@ -135,6 +136,23 @@ jobs:
             any::testthat
           upgrade: 'TRUE'
           cache: false
+
+      # Suggests one by one would be slow; install.packages() skips those whose newest release needs
+      # a newer R (available.packages() filters them out), so one call installs what can be installed
+      - name: Install the Suggests that install on this R
+        run: |
+          d <- read.dcf("DESCRIPTION", fields = "Suggests")[1, 1]
+          pk <- unique(trimws(sub("[(].*", "", strsplit(gsub("\n", " ", d), ",")[[1]])))
+          pk <- pk[nzchar(pk)]
+          todo <- pk[!vapply(pk, requireNamespace, logical(1), quietly = TRUE)]
+          if (length(todo)) suppressWarnings(install.packages(todo, Ncpus = 4L))
+          miss <- pk[!vapply(pk, requireNamespace, logical(1), quietly = TRUE)]
+          cat(length(pk) - length(miss), "of", length(pk), "Suggests installed on", R.version.string, "\n")
+          if (length(miss)) {
+            cat("::notice title=Suggests not installable on R", as.character(getRversion()), "::",
+                paste(miss, collapse = ", "), "\n", sep = "")
+          }
+        shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
