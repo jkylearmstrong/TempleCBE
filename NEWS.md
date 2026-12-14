@@ -4,7 +4,8 @@ Gap-time integrated Brier score for recurrent events, and the fixes and validati
 
 ## Continuous integration
 
-* **Weekly dependency-drift check.** A new `dependency-drift` workflow runs R CMD check every week (and after each CI image build) against the dependencies as they are now: in the newest CI image with every package upgraded, and on R 4.2, the oldest R that `DESCRIPTION` allows, with the Imports. Until now a breaking dependency release (such as haven's `haven_meta` attribute) was found by r-universe, and the R 4.2 floor was never tested. A failed scheduled run opens an issue labelled `dependency-drift`.
+* **Weekly dependency-drift check.** A new `dependency-drift` workflow runs R CMD check every week (and after each CI image build) against the dependencies as they are now: in the newest CI image with every package upgraded, and on the oldest R that `DESCRIPTION` allows. Until now a breaking dependency release (such as haven's `haven_meta` attribute) was found by r-universe, and the R version floor was never tested. A failed scheduled run opens an issue labelled `dependency-drift`.
+* **TempleCBE now requires R 4.4.0 or later** (was 4.2.0). The 4.2 floor had never been tested; when it was, `pec`/`rms` (used by the censored bagged-tree engine) no longer install on R 4.2 or 4.3, the `dplyr::intersect()`/`setdiff()`/`union()` methods for `cbe_database` did not register cleanly, and R 4.2 failed tests that pass on current R. R 4.4 is also the oldest R on which the newest releases of Matrix, MASS and rms install.
 * **One copy of the CI image pin.** The pinned CI image is now written once, in `.github/ci-image`, instead of four times across `R-CMD-check.yaml` and `test-coverage.yaml`. The drift run's summary prints the line to put there when the newest image has passed.
 
 ## New features

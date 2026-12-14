@@ -7,12 +7,13 @@
 # * current-deps: R CMD check in the newest CI image (`latest`, rebuilt every Monday by ci-image.yml)
 #   with every dependency upgraded to its newest version. When it passes, its summary prints the line
 #   to put in .github/ci-image to move the pinned CI to that image.
-# * r-floor: R CMD check on the oldest R that DESCRIPTION allows (Depends: R (>= 4.2.0)) with the
+# * r-floor: R CMD check on the oldest R that DESCRIPTION allows (Depends: R (>= 4.4.0)) with the
 #   hard dependencies (Imports) at their newest versions that install there, plus every Suggests
-#   package that still installs on that R. Some (FactoMineR, rms, Deriv in 2026-12) need a newer R;
-#   the job lists them, and their tests must skip, as they would for a user on R 4.2. If an Import
-#   no longer installs on R 4.2, raise the floor in DESCRIPTION (and here) rather than leave a
-#   promise CI does not keep.
+#   package that still installs on that R. Some may need a newer R (Deriv in 2026-12); the job lists
+#   them, and their tests must skip, as they would for a user on the floor R. If an Import no longer
+#   installs on the floor R, raise the floor in DESCRIPTION (and here) rather than leave a promise
+#   CI does not keep. (The floor was R 4.2 until 2026-12, when this job found that pec/rms, the
+#   `cbe_database` set-operation methods and a test mock did not work there.)
 #
 # It runs on Tuesdays (after Monday's image build), after each ci-image build on master, by hand, and
 # on pull requests that change DESCRIPTION, the pinned image or this file. A failed scheduled run opens
@@ -92,7 +93,7 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    name: oldest supported R (4.2)
+    name: oldest supported R (4.4)
     env:
       # renv.lock pins R 4.6 packages; this job installs into the site library instead
       RENV_CONFIG_AUTOLOADER_ENABLED: "FALSE"
@@ -113,7 +114,7 @@ jobs:
       # keep in step with Depends: R (>= ...) in DESCRIPTION
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          r-version: '4.2'
+          r-version: '4.4'
           use-public-rspm: true
 
       - name: Check that this job tests the DESCRIPTION floor
@@ -202,7 +203,7 @@ jobs:
             echo "| pinned (.github/ci-image) | \`${pinned}\` |"
             echo "| newest (latest) | \`${dated:-?}@${latest}\` |"
             echo "| current dependencies | ${CURRENT} |"
-            echo "| R floor (4.2) | ${FLOOR} |"
+            echo "| R floor (4.4) | ${FLOOR} |"
             echo
             if [ "${pinned#*@}" = "$latest" ]; then
               echo "The pinned image is already the newest."
@@ -236,7 +237,7 @@ jobs:
           FLOOR: ${{ needs.r-floor.result }}
         run: |
           set -euo pipefail
-          body="Weekly dependency check failed: current dependencies **${CURRENT}**, R 4.2 floor **${FLOOR}**. Run: ${RUN_URL}"
+          body="Weekly dependency check failed: current dependencies **${CURRENT}**, R floor (4.4) **${FLOOR}**. Run: ${RUN_URL}"
           gh label create dependency-drift --color D93F0B --description "Weekly dependency-drift check failed" 2>/dev/null || true
           n=$(gh issue list --label dependency-drift --state open --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then
