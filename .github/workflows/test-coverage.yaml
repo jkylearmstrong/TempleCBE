@@ -16,14 +16,30 @@ concurrency:
 name: test-coverage
 
 jobs:
+  # Reads the pinned CI image from .github/ci-image (its only copy) for the container jobs below, and
+  # fails if a workflow hard-codes an image reference instead of using this output.
+  ci_image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.read.outputs.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - id: read
+        run: bash .github/scripts/read_ci_image.sh >> "$GITHUB_OUTPUT"
+
   test-coverage:
+    needs: ci_image
     runs-on: ubuntu-latest
     # the pull-request sanity check alone takes 29 minutes, and coverage instruments every line
     timeout-minutes: 75
     name: test-coverage
     # R, pandoc and the CRAN dependencies are in this image (Dockerfile.ci, built by ci-image.yml)
-    # pinned by dated tag and digest: see R-CMD-check.yaml
-    container: ghcr.io/jkylearmstrong/templecbe-ci:20261110@sha256:54a6d034fdfaffc93da2fc784f43d407c16dd1c16a8627efcaac98745af40f0a
+    # pinned by dated tag and digest in .github/ci-image: see R-CMD-check.yaml
+    container: ${{ needs.ci_image.outputs.ref }}
     env:
       # the repository's .Rprofile activates renv, which would hide the packages of the image (they
       # live in the site library); the container jobs run without it
