@@ -440,3 +440,79 @@ test_that("gap Brier handles a covariate that changes mid-gap (finding 1)", {
   expect_true(all(is.finite(scored$.estimate)))
   expect_true(all(scored$.estimate >= 0 & scored$.estimate <= 1))
 })
+
+# ---------------------------------------------------------------------------
+# B2 (2026-12-14): gap-time IBS in glmnet_IBS() and nested_survival_run()
+# ---------------------------------------------------------------------------
+
+gtibs_recipe <- function(long) {
+  recipes::recipe(~ ., data = long) |>
+    recipes::update_role(subject_id, tstart, tstop, status, new_role = "id variable")
+}
+
+test_that("glmnet_IBS gap IBS matches cv_coxnet gap IBS on the same split (B2)", {
+  skip_if_no_coxnet_deps()
+  long <- gtibs_recurrent(n = 90, seed = 2)
+  set.seed(2)
+  split <- rsample::group_initial_split(long, group = subject_id)
+  et <- c(1, 2, 3, 4, 5, 6)
+  res <- glmnet_IBS(
+    split, alpha = 1, recipe = gtibs_recipe(long), feature_names = c("x1", "x2"),
+    internal_folds = 3, id_col = "subject_id", eval_time = et,
+    cox.ties = "breslow", recurrent = "gap", metric = "brier_survival_integrated"
+  )
+  expect_true(is.finite(res$IBS[1]))
+  # Score the same refit penalty on the same split through cv_coxnet().
+  rs <- rsample::manual_rset(list(split), "split")
+  cv <- cv_coxnet(
+    survival::Surv(tstart, tstop, status) ~ x1 + x2,
+    data = long, subject_id = "subject_id", mixture = 1,
+    penalty = res$lambda[1], resamples = rs, recurrent = "gap", eval_time = et,
+    metrics = yardstick::metric_set(
+      yardstick::brier_survival_integrated, yardstick::concordance_survival
+    ),
+    cox.ties = "breslow"
+  )
+  fm <- cv$fold_metrics
+  expect_equal(res$IBS[1], fm$.estimate[fm$.metric == "brier_survival_integrated"], tolerance = 1e-4)
+  expect_equal(res$gap_concordance[1], fm$.estimate[fm$.metric == "concordance_survival"], tolerance = 1e-4)
+})
+
+test_that("glmnet_IBS gap mode ignores time_data stop times for eval_time (B2)", {
+  skip_if_no_coxnet_deps()
+  long <- gtibs_recurrent(n = 90, seed = 3)
+  set.seed(3)
+  split <- rsample::group_initial_split(long, group = subject_id)
+  args <- list(
+    split, alpha = 1, recipe = gtibs_recipe(long), feature_names = c("x1", "x2"),
+    internal_folds = 3, id_col = "subject_id", cox.ties = "breslow", recurrent = "gap"
+  )
+  set.seed(1)
+  a <- do.call(glmnet_IBS, args)
+  set.seed(1)
+  b <- do.call(glmnet_IBS, c(args, list(time_data = unique(long[, c("tstart", "tstop")]))))
+  expect_equal(a$IBS, b$IBS)
+})
+
+test_that("nested_survival_run gap mode selects by gap IBS when asked (B2)", {
+  skip_if_no_coxnet_deps()
+  long <- gtibs_recurrent(n = 120, seed = 4)
+  run <- nested_survival_run(
+    long, id = "subject_id", outer_v = 2, inner_v = 2, alphas = c(0.5, 1),
+    internal_folds = 2, recurrent = "gap", metric = "brier_survival_integrated",
+    seed = 1, cox.ties = "breslow", compare_censoring = FALSE
+  )
+  expect_true(all(is.finite(run$outer_scores$IBS)))
+  expect_true(all(run$outer_scores$IBS >= 0 & run$outer_scores$IBS <= 1))
+  expect_true("gap_concordance" %in% names(run$outer_scores))
+  # Candidates come from the lowest inner gap IBS, not the highest concordance.
+  by_ibs <- select_candidate_models(run$tune_results, formulas = "x1 + x2", ntile = 0.25)
+  expect_equal(sort(unique(run$candidates$alpha)), sort(unique(by_ibs$alpha)))
+})
+
+test_that("gap-mode checkpoint fingerprints changed with the gap IBS (B2)", {
+  gap <- canonicalize_dots_for_hash(list(recurrent = "gap"))
+  expect_identical(gap$gap_scoring, "ibs")
+  expect_null(canonicalize_dots_for_hash(list(recurrent = "first"))$gap_scoring)
+  expect_null(canonicalize_dots_for_hash(list())$gap_scoring)
+})

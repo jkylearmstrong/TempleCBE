@@ -45,9 +45,9 @@
 #' @return A tibble with columns `outer_fold`, `model`, `alpha`, `formula` (if provided),
 #'   `IBS` (integrated Brier score), `lambda`, and `coefficients` (list column of
 #'   coefficient estimates). With `recurrent = "gap"` (passed through `...` to
-#'   [glmnet_IBS()]) there is no IBS: `IBS` is `NA` and the tibble gains a
-#'   `gap_concordance` column (higher is better) with the gap-time concordance
-#'   of each outer-fold fit.
+#'   [glmnet_IBS()]) `IBS` is the gap-time integrated Brier score and the
+#'   tibble gains a `gap_concordance` column (higher is better) with the
+#'   gap-time concordance of each outer-fold fit.
 #' @seealso [glmnet_IBS()], [tidy_outer_coefficients()], [summarize_outer_importance()],
 #'   [plot_outer_importance()], [collect_checkpoints()], [clean_checkpoints()],
 #'   [compare_censoring_weights()], [select_candidate_models()]

@@ -191,12 +191,14 @@ with `shard = NULL` (or `collect = TRUE`) to merge checkpoints and finalize
 the run object.
 
 With `recurrent = "gap"` (passed through `...` to [glmnet_IBS()]), recurrent
-data are scored by gap-time concordance instead of the integrated Brier
-score: `tune_results` and `outer_scores` then carry a `gap_concordance`
-column (higher is better) with `IBS` `NA`, candidates are selected on the
-highest concordance, and the censoring-weights comparison is skipped,
-because gap-time concordance uses no censoring weights. A recurrent-event
-Brier score is not computed; that is follow-up work.
+data are scored by gap: `tune_results` and `outer_scores` carry the
+gap-time integrated Brier score in `IBS` (lower is better) and a
+`gap_concordance` column (higher is better), scored as in [cv_coxnet()].
+Candidates are selected by the same score that chose the penalty: the
+highest gap-time concordance by default, or the lowest gap-time IBS with
+`metric = "brier_survival_integrated"`. The censoring-weights comparison
+is skipped in gap mode, because the gap-time Brier score is defined with
+gap-level IPCW weights only (`censoring_weights = "none"` is an error).
 }
 \seealso{
 [validate_start_stop()], [tune_alpha_by_split()],

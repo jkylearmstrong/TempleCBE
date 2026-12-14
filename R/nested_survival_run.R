@@ -33,12 +33,14 @@
 #' the run object.
 #'
 #' With `recurrent = "gap"` (passed through `...` to [glmnet_IBS()]), recurrent
-#' data are scored by gap-time concordance instead of the integrated Brier
-#' score: `tune_results` and `outer_scores` then carry a `gap_concordance`
-#' column (higher is better) with `IBS` `NA`, candidates are selected on the
-#' highest concordance, and the censoring-weights comparison is skipped,
-#' because gap-time concordance uses no censoring weights. A recurrent-event
-#' Brier score is not computed; that is follow-up work.
+#' data are scored by gap: `tune_results` and `outer_scores` carry the
+#' gap-time integrated Brier score in `IBS` (lower is better) and a
+#' `gap_concordance` column (higher is better), scored as in [cv_coxnet()].
+#' Candidates are selected by the same score that chose the penalty: the
+#' highest gap-time concordance by default, or the lowest gap-time IBS with
+#' `metric = "brier_survival_integrated"`. The censoring-weights comparison
+#' is skipped in gap mode, because the gap-time Brier score is defined with
+#' gap-level IPCW weights only (`censoring_weights = "none"` is an error).
 #'
 #' @param data A data frame containing counting-process `(start, stop]` or
 #'   right-censored survival intervals.
@@ -517,12 +519,14 @@ nested_survival_run <- function(data,
         )
       }
 
-      # 4. Candidate model selection. Gap mode scores by concordance (higher
-      # is better), not IBS (lower is better): select on the negated
-      # concordance, on a local copy only, so the returned `tune_results`
-      # keep the real `gap_concordance` column.
+      # 4. Candidate model selection. Gap mode selects on the score that
+      # chose the penalty: the gap-time IBS with
+      # `metric = "brier_survival_integrated"`, else the gap-time concordance
+      # (higher is better, so negated, on a local copy only, so the returned
+      # `tune_results` keep the real `IBS` and `gap_concordance` columns).
       tune_for_select <- tune_results
-      if (identical(recurrent_arg, "gap")) {
+      gap_select_ibs <- identical(dots$metric, "brier_survival_integrated")
+      if (identical(recurrent_arg, "gap") && !gap_select_ibs) {
         if (!"gap_concordance" %in% names(tune_for_select)) {
           stop("`recurrent = \"gap\"` needs `gap_concordance` in the tuning results; rerun the tuning.", call. = FALSE)
         }
@@ -650,9 +654,9 @@ nested_survival_run <- function(data,
       outer_coefficients <- tidy_outer_coefficients(outer_scores)
       importance <- summarize_outer_importance(outer_coefficients)
 
-      # 7. Censoring weight comparison. Skipped in gap mode: gap-time
-      # concordance uses no censoring weights, so the two scorings would be
-      # identical and the comparison meaningless.
+      # 7. Censoring weight comparison. Skipped in gap mode: the gap-time
+      # Brier score has no unweighted version and gap-time concordance uses
+      # no censoring weights, so there is nothing to compare.
       censoring_comparison <- NULL
       if (isTRUE(compare_censoring) && !identical(recurrent_arg, "gap")) {
         has_cens <- isTRUE(val$has_censoring) &&
@@ -831,7 +835,12 @@ print.cbe_nested_survival_run <- function(x, ...) {
               nrow(x$nested_folds),
               nrow(x$candidates),
               nrow(x$outer_scores)))
-  if ("gap_concordance" %in% names(x$outer_scores) && all(is.na(x$outer_scores$IBS))) {
+  if ("gap_concordance" %in% names(x$outer_scores)) {
+    if (!all(is.na(x$outer_scores$IBS))) {
+      cat(sprintf("  Median outer gap-time IBS: %.4f (IQR: %.4f)\n",
+                  stats::median(x$outer_scores$IBS, na.rm = TRUE),
+                  stats::IQR(x$outer_scores$IBS, na.rm = TRUE)))
+    }
     cat(sprintf("  Median outer gap concordance: %.4f (IQR: %.4f) | Seed: %s (%s)\n",
                 stats::median(x$outer_scores$gap_concordance, na.rm = TRUE),
                 stats::IQR(x$outer_scores$gap_concordance, na.rm = TRUE),

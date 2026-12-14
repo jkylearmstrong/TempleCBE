@@ -52,9 +52,15 @@
 #' @param prep_on `"baseline"` (default) preps `recipe` on each subject's first
 #'   interval in the analysis set; `"all"` preps on every analysis row.
 #' @param eval_time Evaluation times for the IBS. Defaults to the stop times of
-#'   `time_data`, or else deciles of the analysis-set event times.
+#'   `time_data`, or else deciles of the analysis-set event times. With
+#'   `recurrent = "gap"` these are gap times (time since the gap began), and
+#'   the default is the deciles of the analysis-set gap event times;
+#'   `time_data` is not used.
 #' @param metric Name of the yardstick survival metric that chooses the
 #'   penalty, e.g. `"brier_survival_integrated"` or `"concordance_survival"`.
+#'   With `recurrent = "gap"` the default is `"concordance_survival"` (as in
+#'   [cv_coxnet()]); pass `"brier_survival_integrated"` to choose it by the
+#'   gap-time IBS instead.
 #' @param rule `"min"` or `"1se"`: report the penalty at `lambda.min` or
 #'   `lambda.1se`.
 #' @param covariates `"path"` or `"baseline"`; see [cv_coxnet()].
@@ -68,9 +74,10 @@
 #'   [surv_subject_truth()] (or [surv_gap_truth()] for `"gap"`):
 #'   `"error"` (default; a subject with an event before its last interval
 #'   stops the fit with a failure row), `"first"` (score the time to the first
-#'   event only), or `"gap"` (score the whole recurrent process by gap-time
-#'   concordance; `IBS` is then `NA` and the result gains a `gap_concordance`
-#'   column -- see Value).
+#'   event only), or `"gap"` (score the whole recurrent process by gap: `IBS`
+#'   is then the gap-time integrated Brier score and the result gains a
+#'   `gap_concordance` column -- see Value and [cv_coxnet()]). Gap mode
+#'   needs `censoring_weights = "ipcw"`.
 #' @param ... Further arguments passed to [glmnet::glmnet()], such as
 #'   `cox.ties` (`"breslow"` or `"efron"`). glmnet 5.0 defaults to Breslow and
 #'   5.1 to Efron, so pass `cox.ties` to keep results stable across glmnet
@@ -78,10 +85,12 @@
 #' @return A tibble with columns `IBS`, `lambda`, `term`, `estimate`, and
 #'   `alpha`: one row per feature (including those the penalty set to 0). When
 #'   the fit fails, a single row with `IBS = failure_ibs`, `lambda = NA`, and
-#'   `alpha`. With `recurrent = "gap"` there is no integrated Brier score:
-#'   `IBS` is `NA` and the tibble gains a `gap_concordance` column (higher is
-#'   better); the fit-failure row then has `gap_concordance = NA`. A
-#'   recurrent-event Brier score is not computed; that is follow-up work.
+#'   `alpha`. With `recurrent = "gap"`, `IBS` is the gap-time integrated
+#'   Brier score of the refit on the assessment gaps (lower is better; each
+#'   gap scored by its conditional gap-time survival with gap-level IPCW
+#'   weights, as in [cv_coxnet()]), and the tibble gains a `gap_concordance`
+#'   column (higher is better); the fit-failure row then has
+#'   `gap_concordance = NA`. Both scores describe gaps, not subjects.
 #' @references Graf E, Schmoor C, Sauerbrei W, Schumacher M (1999). Assessment
 #'   and comparison of prognostic classification schemes for survival data.
 #'   *Statistics in Medicine*, 18(17-18), 2529-2545.
@@ -185,23 +194,35 @@ glmnet_IBS <- function(object,
       stop("`time_data` is missing column(s): ", paste(missing_time_cols, collapse = ", "), call. = FALSE)
     }
   }
-  if (is.null(eval_time) && !is.null(time_data)) {
+  gap_mode <- identical(recurrent, "gap")
+  # `time_data` stop times are calendar times; gap mode integrates over gap
+  # times, so its default grid comes from the training gaps instead.
+  if (is.null(eval_time) && !is.null(time_data) && !gap_mode) {
     eval_time <- sort(unique(time_data[[stop_col]]))
     eval_time <- eval_time[eval_time > 0]
   }
   if (!is.null(eval_time)) check_eval_time(eval_time)
-  # Gap mode scores gap-time concordance only: the IBS metric cannot score
-  # recurrent data, so a non-concordance `metric` is an error here rather
-  # than a silent failure row from the fit.
-  if (identical(recurrent, "gap")) {
-    if (!missing(metric) && !identical(metric, "concordance_survival")) {
+  # Gap mode selects the penalty by gap-time concordance (the default there,
+  # as in cv_coxnet()) or by the gap-time IBS, and always reports both. The
+  # gap-time Brier score is weighted by gap-level IPCW; there is no
+  # unweighted version.
+  if (gap_mode) {
+    if (missing(metric)) {
+      metric <- "concordance_survival"
+    } else if (!metric %in% c("concordance_survival", "brier_survival_integrated")) {
       stop(
-        "`recurrent = \"gap\"` scores gap-time concordance only; set ",
-        "`metric = \"concordance_survival\"`. A recurrent-event Brier score is not implemented.",
+        "`recurrent = \"gap\"` selects the penalty by `metric = \"concordance_survival\"` ",
+        "(the default in gap mode) or `\"brier_survival_integrated\"`.",
         call. = FALSE
       )
     }
-    metric <- "concordance_survival"
+    if (censoring_weights == "none") {
+      stop(
+        "`recurrent = \"gap\"` scores the gap-time IBS with gap-level IPCW weights only; ",
+        "use `censoring_weights = \"ipcw\"`.",
+        call. = FALSE
+      )
+    }
   }
   select_metrics <- yardstick_metric_set(metric)
   ibs_metrics <- yardstick_metric_set("brier_survival_integrated")
@@ -321,16 +342,15 @@ glmnet_IBS <- function(object,
           dots
         )
       )
-      if (identical(recurrent, "gap")) {
-        # No IBS for recurrent data: report the gap-time concordance of the
-        # refit on the assessment gaps instead.
-        gap_scored <- score_gap_path(
-          fit_cox$fit, predictors_matrix(test[selected]), y_test, subject_test,
-          penalty = chosen
+      if (gap_mode) {
+        gap_eval_time <- if (!is.null(eval_time)) eval_time else default_gap_eval_time(truth_train)
+        gap_scored <- score_gap_refit(
+          fit_cox, y_train, subject_train, predictors_matrix(test[selected]), y_test, subject_test,
+          penalty = chosen, eval_time = gap_eval_time
         )
         coefs <- tidy.coxnet_model(fit_cox, penalty = chosen)
         return(tibble::tibble(
-          IBS = NA_real_, gap_concordance = gap_scored$.estimate[1],
+          IBS = gap_scored$IBS, gap_concordance = gap_scored$gap_concordance,
           lambda = chosen, term = coefs$term, estimate = coefs$estimate, alpha = alpha
         ))
       }
@@ -363,16 +383,14 @@ glmnet_IBS <- function(object,
       ))
       chosen <- if (rule == "min") cv$lambda_min else cv$lambda_1se
 
-      if (identical(recurrent, "gap")) {
-        # No IBS for recurrent data: report the gap-time concordance of the
-        # refit on the assessment gaps instead.
-        gap_scored <- score_gap_path(
-          cv$fit$fit, predictors_matrix(test[selected]), y_test, subject_test,
-          penalty = chosen
+      if (gap_mode) {
+        gap_scored <- score_gap_refit(
+          cv$fit, y_train, subject_train, predictors_matrix(test[selected]), y_test, subject_test,
+          penalty = chosen, eval_time = cv$eval_time
         )
         coefs <- tidy.coxnet_model(cv$fit, penalty = chosen)
         return(tibble::tibble(
-          IBS = NA_real_, gap_concordance = gap_scored$.estimate[1],
+          IBS = gap_scored$IBS, gap_concordance = gap_scored$gap_concordance,
           lambda = chosen, term = coefs$term, estimate = coefs$estimate, alpha = alpha
         ))
       }
@@ -396,12 +414,34 @@ glmnet_IBS <- function(object,
 
   tryCatch(fit_and_score(), error = function(e) {
     warning("glmnet_IBS() could not fit alpha = ", alpha, " and returned `failure_ibs`: ", conditionMessage(e), call. = FALSE)
-    if (identical(recurrent, "gap")) {
-      tibble::tibble(IBS = NA_real_, gap_concordance = NA_real_, lambda = NA_real_, alpha = alpha)
+    if (gap_mode) {
+      tibble::tibble(IBS = failure_ibs, gap_concordance = NA_real_, lambda = NA_real_, alpha = alpha)
     } else {
       tibble::tibble(IBS = failure_ibs, lambda = NA_real_, alpha = alpha)
     }
   })
+}
+
+#' Score a Refit coxnet Model on Assessment Gaps
+#'
+#' Gap-time concordance and gap-time integrated Brier score of `model` (a
+#' [coxnet()] fit) at one `penalty`, scored on the assessment gaps the way
+#' [cv_coxnet()] scores them in gap mode: the baseline hazard and the
+#' censoring distribution come from the training data.
+#'
+#' @return A list with `IBS` and `gap_concordance` (each a number, `NA` when
+#'   the predictions are not finite).
+#' @keywords internal
+#' @noRd
+score_gap_refit <- function(model, y_train, subject_train, x_new, y_new, subject_new, penalty, eval_time) {
+  conc <- score_gap_path(model$fit, x_new, y_new, subject_new, penalty = penalty)
+  ibs_metrics <- yardstick_metric_set("brier_survival_integrated")
+  brier <- score_gap_brier_path(
+    model$fit, model$x, y_train, subject_train, x_new, y_new, subject_new,
+    penalty = penalty, eval_time = eval_time, metrics = ibs_metrics,
+    info = surv_metric_info(ibs_metrics), trunc = 0.05
+  )
+  list(IBS = brier$.estimate[1], gap_concordance = conc$.estimate[1])
 }
 
 # Process-local worker cache for shared data/recipes and pre-baked splits (D1)
@@ -900,6 +940,11 @@ canonicalize_dots_for_hash <- function(dots) {
   merged$chunk_size <- NULL
   merged$on_complete <- NULL
   merged$.prepared_split <- NULL
+  # Gap-mode results gained the gap-time IBS (0.14.0.9000); a gap checkpoint
+  # written before then holds `IBS = NA` and must be recomputed once.
+  if (identical(merged$recurrent, "gap")) {
+    merged$gap_scoring <- "ibs"
+  }
 
   if (!is.null(merged$recipe)) {
     merged$recipe <- canonicalize_recipe_for_hash(merged$recipe)
@@ -1637,8 +1682,8 @@ tune_over_alpha <- function(object,
 #' Whether a Tuning Task Produced a Usable Score
 #'
 #' A task is usable when at least one row has a non-missing score: the IBS,
-#' or, with `recurrent = "gap"`, the gap-time concordance (whose IBS is
-#' always `NA`).
+#' or, with `recurrent = "gap"`, the gap-time concordance (results from
+#' before 0.14.0.9000 have a gap-mode IBS of `NA`).
 #'
 #' @param df A [glmnet_IBS()] result tibble.
 #' @keywords internal
