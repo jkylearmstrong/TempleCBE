@@ -1,3 +1,10 @@
+# TempleCBE (development version)
+
+## Fixes
+
+* `read_sas_data()` now drops the `haven_meta` attribute that haven 2.6.0 attaches to a data frame read from SAS and to each of its columns, so a `write_sas_data()` / `read_sas_data()` round trip compares equal to the data that was written again. Pass `keep_meta = TRUE` to keep haven's metadata (SAS formats and widths, which haven reuses when the data is written back). `rossi_data(format = "sas")` drops it too. Labels are untouched.
+* Tests that render a document through Quarto now skip when the Quarto CLI is missing (new test helper `skip_if_no_quarto_cli()`), instead of failing with "Quarto command-line tools path not found" on machines that have the quarto R package but not the CLI, such as the r-universe Windows builders.
+
 # TempleCBE 0.14.0
 
 Gap-time integrated Brier score for recurrent events, and the fixes and validation adapters from the round-6 review of 0.13.0.
