@@ -16,6 +16,7 @@
 - [ ] `R CMD check` (built tarball, `NOT_CRAN=true`) was run; skipped tests were read, not ignored
 - [ ] Exports compared before and after; a removed export is noted in `NEWS.md`
 - [ ] Statistical change: reference check or SAS benchmark recorded below (or "not re-run")
+- [ ] Changes what a checkpointed function returns without changing its fingerprint? Bump the checkpoint schema (`checkpoint_schema_history()`, NEWS "Checkpoint schema N"), or say why not
 - [ ] No real study names, person names, identifiers, keys or local paths
 
 ## Evidence
