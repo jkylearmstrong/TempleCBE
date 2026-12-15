@@ -153,7 +153,7 @@ test_that("cv_coxnet(recurrent = 'first') still scores time to first event (A1)"
   expect_true(is.finite(cv$best$mean))
 })
 
-test_that("glmnet_IBS(recurrent = 'gap') reports gap concordance, not IBS (A1)", {
+test_that("glmnet_IBS(recurrent = 'gap') reports gap-time IBS and gap concordance (A1, B2)", {
   skip_if_no_coxnet_deps()
   long <- sim_recurrent(n = 60, seed = 1)
   rec <- recipes::recipe(~ ., data = long) |>
@@ -165,19 +165,34 @@ test_that("glmnet_IBS(recurrent = 'gap') reports gap concordance, not IBS (A1)",
     time_data = unique(long[, c("tstart", "tstop")]), internal_folds = 3,
     id_col = "subject_id", cox.ties = "breslow", recurrent = "gap"
   )
-  expect_true(all(is.na(res$IBS)))
+  expect_true(all(is.finite(res$IBS) & res$IBS >= 0 & res$IBS <= 1))
   expect_true("gap_concordance" %in% names(res))
   expect_true(all(res$gap_concordance > 0.4 & res$gap_concordance < 0.95))
   expect_equal(res$gap_concordance[1], res$gap_concordance[2])
-  # a non-concordance metric is an error, not a silent failure row
+  # the gap-time IBS can choose the penalty too
+  res_ibs <- glmnet_IBS(
+    split, alpha = 1, recipe = rec, feature_names = c("x1", "x2"),
+    time_data = unique(long[, c("tstart", "tstop")]), internal_folds = 3,
+    id_col = "subject_id", cox.ties = "breslow", recurrent = "gap",
+    metric = "brier_survival_integrated"
+  )
+  expect_true(all(is.finite(res_ibs$IBS) & res_ibs$IBS >= 0 & res_ibs$IBS <= 1))
+  # other metrics, and unweighted Brier scores, are errors in gap mode
   expect_error(
     glmnet_IBS(
       split, alpha = 1, recipe = rec, feature_names = c("x1", "x2"),
-      time_data = unique(long[, c("tstart", "tstop")]), internal_folds = 3,
-      id_col = "subject_id", cox.ties = "breslow", recurrent = "gap",
-      metric = "brier_survival_integrated"
+      internal_folds = 3, id_col = "subject_id", cox.ties = "breslow",
+      recurrent = "gap", metric = "roc_auc_survival"
     ),
-    "concordance"
+    "brier_survival_integrated"
+  )
+  expect_error(
+    glmnet_IBS(
+      split, alpha = 1, recipe = rec, feature_names = c("x1", "x2"),
+      internal_folds = 3, id_col = "subject_id", cox.ties = "breslow",
+      recurrent = "gap", censoring_weights = "none"
+    ),
+    "ipcw"
   )
 })
 
@@ -195,7 +210,7 @@ test_that("score_outer(recurrent = 'gap') carries gap concordance (A1)", {
     id_col = "subject_id", cox.ties = "breslow", recurrent = "gap"
   )
   expect_equal(nrow(so), 2L)
-  expect_true(all(is.na(so$IBS)))
+  expect_true(all(is.finite(so$IBS) & so$IBS >= 0 & so$IBS <= 1))
   expect_true(all(so$gap_concordance > 0.4 & so$gap_concordance < 0.95))
 })
 
@@ -226,15 +241,17 @@ test_that("nested_survival_run(recurrent = 'gap') runs end to end (A1)", {
   )
   expect_s3_class(run, "cbe_nested_survival_run")
   expect_true("gap_concordance" %in% names(run$tune_results))
-  expect_true(all(is.na(run$tune_results$IBS)))
+  expect_true(all(run$tune_results$IBS >= 0 & run$tune_results$IBS <= 1, na.rm = TRUE))
+  expect_true(any(is.finite(run$tune_results$IBS)))
   expect_true(all(run$tune_results$gap_concordance > 0.3, na.rm = TRUE))
   expect_true("gap_concordance" %in% names(run$outer_scores))
-  expect_true(all(is.na(run$outer_scores$IBS)))
+  expect_true(all(is.finite(run$outer_scores$IBS) & run$outer_scores$IBS >= 0 & run$outer_scores$IBS <= 1))
   expect_true(all(run$outer_scores$gap_concordance > 0.3 & run$outer_scores$gap_concordance < 0.95))
   # the censoring-weights comparison is skipped in gap mode
   expect_null(run$censoring_comparison)
-  # and the print method reports concordance, not IBS
+  # and the print method reports both gap-time scores
   expect_output(print(run), "gap concordance")
+  expect_output(print(run), "gap-time IBS")
 })
 
 # ---------------------------------------------------------------------------

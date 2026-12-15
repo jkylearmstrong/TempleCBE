@@ -72,10 +72,16 @@ emits a once-per-session warning, useful for historical reproducibility).}
 interval in the analysis set; `"all"` preps on every analysis row.}
 
 \item{eval_time}{Evaluation times for the IBS. Defaults to the stop times of
-`time_data`, or else deciles of the analysis-set event times.}
+`time_data`, or else deciles of the analysis-set event times. With
+`recurrent = "gap"` these are gap times (time since the gap began), and
+the default is the deciles of the analysis-set gap event times;
+`time_data` is not used.}
 
 \item{metric}{Name of the yardstick survival metric that chooses the
-penalty, e.g. `"brier_survival_integrated"` or `"concordance_survival"`.}
+penalty, e.g. `"brier_survival_integrated"` or `"concordance_survival"`.
+With `recurrent = "gap"` the default is `"concordance_survival"` (as in
+[cv_coxnet()]); pass `"brier_survival_integrated"` to choose it by the
+gap-time IBS instead.}
 
 \item{rule}{`"min"` or `"1se"`: report the penalty at `lambda.min` or
 `lambda.1se`.}
@@ -95,9 +101,10 @@ or [glmnet::cv.glmnet()]'s parallel mode. When \code{FALSE} (default), evaluates
 [surv_subject_truth()] (or [surv_gap_truth()] for `"gap"`):
 `"error"` (default; a subject with an event before its last interval
 stops the fit with a failure row), `"first"` (score the time to the first
-event only), or `"gap"` (score the whole recurrent process by gap-time
-concordance; `IBS` is then `NA` and the result gains a `gap_concordance`
-column -- see Value).}
+event only), or `"gap"` (score the whole recurrent process by gap: `IBS`
+is then the gap-time integrated Brier score and the result gains a
+`gap_concordance` column -- see Value and [cv_coxnet()]). Gap mode
+needs `censoring_weights = "ipcw"`.}
 
 \item{...}{Further arguments passed to [glmnet::glmnet()], such as
 `cox.ties` (`"breslow"` or `"efron"`). glmnet 5.0 defaults to Breslow and
@@ -108,10 +115,12 @@ versions.}
 A tibble with columns `IBS`, `lambda`, `term`, `estimate`, and
   `alpha`: one row per feature (including those the penalty set to 0). When
   the fit fails, a single row with `IBS = failure_ibs`, `lambda = NA`, and
-  `alpha`. With `recurrent = "gap"` there is no integrated Brier score:
-  `IBS` is `NA` and the tibble gains a `gap_concordance` column (higher is
-  better); the fit-failure row then has `gap_concordance = NA`. A
-  recurrent-event Brier score is not computed; that is follow-up work.
+  `alpha`. With `recurrent = "gap"`, `IBS` is the gap-time integrated
+  Brier score of the refit on the assessment gaps (lower is better; each
+  gap scored by its conditional gap-time survival with gap-level IPCW
+  weights, as in [cv_coxnet()]), and the tibble gains a `gap_concordance`
+  column (higher is better); the fit-failure row then has
+  `gap_concordance = NA`. Both scores describe gaps, not subjects.
 }
 \description{
 Tunes an elastic-net Cox model on the analysis set of one resampling split
