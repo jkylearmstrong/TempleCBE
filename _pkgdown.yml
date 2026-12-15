@@ -235,6 +235,9 @@ reference:
       - control_race_survival
       - tune_race_survival
       - step_lencode_coxnet
+      - fit_minipatch_ensemble
+      - loco_importance
+      - tune_minipatch_size
       - loco_mp_coxnet
       - autoplot.loco_mp_coxnet
       - tidy.loco_mp_coxnet
