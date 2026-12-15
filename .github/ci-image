@@ -1,0 +1,5 @@
+# The CI image every container job runs in (R-CMD-check.yaml, test-coverage.yaml), pinned to a dated
+# tag and its digest so a run is reproducible. This file is the only place it is written: to move CI to
+# a newer image, replace the line below with the one the weekly dependency-drift run prints in its
+# summary (it prints it after the newest image has passed R CMD check). Lines starting with # are ignored.
+ghcr.io/jkylearmstrong/templecbe-ci:20261110@sha256:54a6d034fdfaffc93da2fc784f43d407c16dd1c16a8627efcaac98745af40f0a
