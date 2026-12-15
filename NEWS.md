@@ -1,7 +1,8 @@
-# TempleCBE 0.14.0.9000 (development version)
+# TempleCBE 0.15.0
 
 ## New features
 
+* **Minipatch ensembles and LOCO feature importance inference.** Added `fit_minipatch_ensemble()` (with `predict()` and `print()` methods), `loco_importance()`, and `tune_minipatch_size()` implementing Gan, Zheng, and Allen (arXiv:2206.02088) for regression and classification with ridge, tree (`rpart`), and custom learners, plus a lean replication script in `inst/scripts/replicate_minipatch_loco.R`.
 * **Gap-time integrated Brier score in `glmnet_IBS()` and `nested_survival_run()`.** 0.14.0 brought the gap-time IBS to `cv_coxnet()` and `nested_cv_coxnet()` only; `glmnet_IBS(recurrent = "gap")` still reported `IBS = NA` (and stopped with "not implemented" for `metric = "brier_survival_integrated"`), so `nested_survival_run(recurrent = "gap")`, `tune_alpha_by_split()` and `score_outer()` scored and selected on gap-time concordance alone. `glmnet_IBS(recurrent = "gap")` now reports the gap-time IBS of the refit on the assessment gaps in `IBS`, alongside `gap_concordance`, scored exactly as `cv_coxnet()` scores it (a regression test checks the two agree on the same split and penalty). The penalty is still chosen by gap-time concordance by default, as in `cv_coxnet()`; `metric = "brier_survival_integrated"` chooses it by the gap-time IBS. `nested_survival_run(recurrent = "gap")` carries both scores in `tune_results` and `outer_scores`, prints both, and selects candidates by the same score that chose the penalty (gap IBS with `metric = "brier_survival_integrated"`, else gap concordance).
 
 ## Changes in behaviour

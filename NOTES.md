@@ -1,7 +1,7 @@
 # TempleCBE Development & CI/CD Notes
 
-## Version: 0.14.0.9000
-**Date:** November 24, 2026
+## Version: 0.15.0
+**Date:** December 14, 2026
 
 AGENTS.md (workflow, CI, conventions) and REVIEW.md (review levels, branch protection, releases) are the
 maintained references; this file keeps the reasons behind a few decisions.
