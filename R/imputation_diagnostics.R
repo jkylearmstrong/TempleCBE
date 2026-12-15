@@ -278,10 +278,11 @@ tune_impute_numeric <- function(data,
   active_mask <- shard_active_mask(length(target_cols), shard)
 
   results <- list()
+  safe_cols <- checkpoint_safe_keys(target_cols, fn = "tune_impute_numeric", what = "column", check_unique = !is.null(checkpoint_dir))
 
   for (col_idx in seq_along(target_cols)) {
     col <- target_cols[col_idx]
-    safe_col <- gsub("[^A-Za-z0-9._-]", "_", col)
+    safe_col <- safe_cols[col_idx]
     cf <- if (!is.null(checkpoint_dir)) file.path(checkpoint_dir, sprintf("impute_%s.rds", safe_col)) else NULL
     exp_fp <- if (!is.null(cf)) {
       payload <- list(schema = ckpt_schema, col = col, methods = methods, prop_mask = prop_mask, seed = seed, dim = dim(complete_df))
