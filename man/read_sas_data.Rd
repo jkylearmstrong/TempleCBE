@@ -5,7 +5,12 @@
 \alias{write_sas_data}
 \title{Read or Write a SAS Data Set}
 \usage{
-read_sas_data(path, format = c("auto", "sas7bdat", "xpt", "csv"), ...)
+read_sas_data(
+  path,
+  format = c("auto", "sas7bdat", "xpt", "csv"),
+  ...,
+  keep_meta = FALSE
+)
 
 write_sas_data(data, path, format = c("auto", "sas7bdat", "xpt"), ...)
 }
@@ -22,6 +27,13 @@ reading only, `"csv"`.}
 \item{...}{Passed to [haven::read_sas()] / [haven::read_xpt()] when reading
 (for example `col_select`), or to [haven::write_sas()] /
 [haven::write_xpt()] when writing.}
+
+\item{keep_meta}{For [read_sas_data()]: keep the `haven_meta` attribute
+that `haven` (>= 2.6.0) attaches to the data frame and to every column
+(SAS formats, widths, file timestamps; see `haven::meta()`)? Default
+`FALSE` drops it, so a data set read back from SAS compares equal to the
+data frame that was written. Set `TRUE` when you will write the data back
+to SAS and want `haven` to carry the formats over.}
 
 \item{data}{A data frame to write.}
 }
@@ -43,7 +55,10 @@ way in (see Details).
 `haven` preserves SAS variable labels, formats and date/time classes as R
 attributes. [read_sas_data()] additionally converts SAS date variables
 (class `Date` already, from `haven`) and leaves SAS datetimes as
-`POSIXct`; it does not strip labels. SAS missing values (`.`, `.A`--`.Z`)
+`POSIXct`; it does not strip labels. It does drop the `haven_meta`
+attribute that `haven` 2.6.0 added (unless `keep_meta = TRUE`): that S7
+object differs between a read and the data that was written, so without
+this step `all.equal()` on a round trip fails on metadata alone. SAS missing values (`.`, `.A`--`.Z`)
 arrive as `NA`; SAS special missing values are not distinguished on the
 way in, matching the parity boundary in [sas_parity_boundary()] - see the
 `PROC COMPARE` row there.

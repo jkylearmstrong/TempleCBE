@@ -13,7 +13,7 @@ test_that("zip_render includes outputs for formats beyond html/pdf/docx", {
   # Regression test: a prior bug hardcoded the output glob to
   # html|pdf|docx regardless of the `formats` argument, so any other
   # requested format's output silently never made it into the zip.
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_zip_render_gfm")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -44,7 +44,7 @@ test_that("zip_render includes outputs for formats beyond html/pdf/docx", {
 })
 
 test_that("zip_render works correctly for HTML output", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   # Create a temporary directory for the test
   tmp_dir <- file.path(tempdir(), "test_zip_render")
@@ -99,8 +99,7 @@ test_that("zip_render renders extension formats and zips the extension with its 
   # Regression test: extension formats (e.g. temple-pdf) weren't matched to
   # their output file, and _quarto.yml/_extensions weren't copied to the
   # build directory, so the format couldn't even be found there.
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
-  skip_if(is.null(quarto::quarto_path()), "Quarto CLI not available")
+  skip_if_no_quarto_cli()
   skip_if_not_installed("zip")
 
   tmp_dir <- withr::local_tempdir("test_zip_render_ext")
