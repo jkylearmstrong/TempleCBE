@@ -51,6 +51,10 @@ hazards assumption for every term (including the multivariate global test),
 formats coefficients with explicit reference levels grouped by variable, and
 gathers model fit and convergence metrics.
 }
+\examples{
+fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+fit
+}
 \seealso{
 [cox_single()], [cox_check()], [cbe_cox_table()], [plot_cox_forest_multi()]
 }

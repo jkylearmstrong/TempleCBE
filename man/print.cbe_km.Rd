@@ -17,3 +17,7 @@ Invisibly returns the input \code{x} object.
 \description{
 Print Method for cbe_km Object
 }
+\examples{
+df <- transform(survival::lung, outcome = survival::Surv(time, status))
+print(km_single(df, feature = "age"))
+}

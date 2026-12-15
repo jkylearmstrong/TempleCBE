@@ -57,6 +57,10 @@ Formats the \code{table} element of a [cox_single()] or [cox_multi()] result
 into a presentation table, adding a log(HR) column (if not already present) and
 optional sorting and significance annotation.
 }
+\examples{
+fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+cbe_cox_table(fit)
+}
 \seealso{
 [cox_single()], [cox_multi()]
 }

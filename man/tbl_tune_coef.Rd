@@ -29,3 +29,11 @@ non-zero estimate, and a message says so). Dividing by the number of splits
 alone would overstate the proportion whenever several alphas are tuned per
 split.
 }
+\examples{
+df <- data.frame(
+  inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+  term = rep(c("age", "bmi"), each = 2),
+  estimate = c(0.04, 0.05, -0.12, -0.10)
+)
+tbl_tune_coef(df)
+}

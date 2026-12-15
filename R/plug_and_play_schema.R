@@ -319,6 +319,8 @@ summarize_section_by_time <- function(df, mapping, index, id_cols = NULL,
 #'
 #' @return A tibble with sample mapping entries.
 #' @export
+#' @examples
+#' demo_cbe_mapping()
 demo_cbe_mapping <- function() {
   tibble::tribble(
     ~INDEX, ~old,       ~new,         ~X_var, ~Y_var, ~ID_var, ~Time_var, ~duplicate_of, ~duplicate_action,

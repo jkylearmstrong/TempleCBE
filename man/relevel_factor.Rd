@@ -28,6 +28,9 @@ by \code{cox_single()}/\code{cox_multi()}), and attaches a
 helper; it is an optional convenience for callers who want to choose the reference
 level explicitly before fitting.
 }
+\examples{
+relevel_factor(factor(c("low", "medium", "high")), ref_level = "medium")
+}
 \seealso{
 [cox_single()], [cox_multi()]
 }

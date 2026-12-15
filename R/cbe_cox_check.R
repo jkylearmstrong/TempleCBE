@@ -20,6 +20,9 @@
 #'   }
 #' @seealso [cox_single()], [cox_multi()]
 #' @export
+#' @examples
+#' fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+#' cox_check(fit)
 cox_check <- function(fit) {
   if (inherits(fit, "cbe_cox") || inherits(fit, "cbe_cox_multi")) {
     fit <- fit$model
@@ -100,9 +103,12 @@ cox_check <- function(fit) {
 #' Print Method for cbe_cox_check Object
 #'
 #' @param x Object of class \code{cbe_cox_check}
-#' @param ... Additional arguments (unused)
+#' @inheritParams print.cbe_cox
 #' @return Invisibly returns the input \code{x} object.
 #' @export
+#' @examples
+#' fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+#' print(cox_check(fit))
 print.cbe_cox_check <- function(x, ...) {
   cat("Proportional Hazards Assumption Check\n")
   cat("--------------------------------------\n")

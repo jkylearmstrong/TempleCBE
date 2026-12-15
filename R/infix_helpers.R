@@ -10,6 +10,9 @@
 #'   is matched, as in \code{\link{grepl}}.
 #' @return A logical vector.
 #' @name infix_helpers
+#' @examples
+#' c("apple", "Banana", "cherry") %ilike% "an"
+#' c("a", "b", "c") %!in% c("b", "d")
 NULL
 
 #' @rdname infix_helpers

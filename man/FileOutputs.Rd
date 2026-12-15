@@ -38,3 +38,9 @@ A new \code{\linkS4class{FileOutputs}} object.
 \description{
 User-friendly constructor function for instantiating a \code{\linkS4class{FileOutputs}} object.
 }
+\examples{
+raw <- FilePath("raw_csv", "data/raw.csv")
+out_rds <- FilePath("clean_rds", "data/clean.rds")
+mod <- FileOutputs("clean_qmd", "clean.qmd", dependencies = list(raw), output = list(out_rds))
+mod
+}

@@ -170,19 +170,9 @@ resolve_forest_display <- function(scale, scale_missing, exponentiate, log_scale
 #' parent variable.
 #'
 #' @param x A \code{cbe_cox_multi} object from [cox_multi()].
-#' @param color Primary color for points and error bars (default: Temple Cherry \code{"#A41E35"}).
-#' @param scale One of \code{"hr"} (default) or \code{"log_hr"}. See [plot_cox_forest()].
-#' @param color_by One of \code{"none"} (default) or \code{"significance"}. See [plot_cox_forest()].
+#' @inheritParams plot_cox_forest
 #' @param order_by One of \code{"none"} (default), \code{"magnitude"}, or \code{"pvalue"}, applied
 #'   within each variable's block. See [plot_cox_forest()].
-#' @param x_limits Optional 2-element numeric vector for x-axis limits.
-#' @param x_breaks Optional numeric vector of axis break points.
-#' @param title Optional plot title.
-#' @param caption Optional plot caption.
-#' @param base_size Base font size (default: 13).
-#' @param label_map Optional label mapping (see [cbe_labels()]).
-#' @param style Optional label style (`"short"` or `"full"`).
-#' @param exponentiate,log_scale,sig_level See [plot_cox_forest()].
 #' @return A ggplot2 object.
 #' @seealso [cox_multi()], [plot_cox_forest()]
 #' @export

@@ -6,7 +6,7 @@
 #' quantiles. The univariate Cox coefficient is returned too, which
 #' [first_significant_cutpoint()] uses to pick the first significant cutpoint.
 #'
-#' @param data A data frame.
+#' @inheritParams balance_smd
 #' @param time_col,status_col Names of the follow-up time and event (1 = event) columns.
 #' @param feature_cols Names of the numeric features to scan.
 #' @param cutpoints `"midpoints"` (default) or `"quantiles"`.

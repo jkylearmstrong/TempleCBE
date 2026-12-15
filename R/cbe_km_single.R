@@ -33,6 +33,9 @@ NULL
 #'   }
 #' @seealso [cox_single()], [plot_cox_survival()]
 #' @export
+#' @examples
+#' df <- transform(survival::lung, outcome = survival::Surv(time, status))
+#' km_single(df, feature = "age")
 km_single <- function(data, outcome = "outcome", feature, conf_level = 0.95) {
   cox <- cox_single(data, outcome = outcome, feature = feature, conf_level = conf_level)
 
@@ -127,9 +130,12 @@ km_single <- function(data, outcome = "outcome", feature, conf_level = 0.95) {
 #' Print Method for cbe_km Object
 #'
 #' @param x Object of class \code{cbe_km}
-#' @param ... Additional arguments (unused)
+#' @inheritParams print.cbe_cox
 #' @return Invisibly returns the input \code{x} object.
 #' @export
+#' @examples
+#' df <- transform(survival::lung, outcome = survival::Surv(time, status))
+#' print(km_single(df, feature = "age"))
 print.cbe_km <- function(x, ...) {
   cat("=======================================================\n")
   cat(sprintf("Kaplan-Meier & Cox PH Summary for: %s (%s)\n", x$var_label, x$feature))

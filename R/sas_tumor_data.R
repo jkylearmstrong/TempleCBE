@@ -21,6 +21,8 @@
 #'   of a Covariate.
 #'   \url{https://support.sas.com/documentation/cdl/en/statug/68162/HTML/default/statug_phreg_examples07.htm}
 #' @export
+#' @examples
+#' head(tumor_wide())
 tumor_wide <- function() {
   raw_lines <- c(
     " 1 47 1  1.0  0  5  6  8 10 10 10 10",
@@ -115,6 +117,8 @@ tumor_wide <- function() {
 #'   of a Covariate.
 #'   \url{https://support.sas.com/documentation/cdl/en/statug/68162/HTML/default/statug_phreg_examples07.htm}
 #' @export
+#' @examples
+#' head(tumor_long())
 tumor_long <- function(data = NULL) {
   if (is.null(data)) {
     data <- tumor_wide()

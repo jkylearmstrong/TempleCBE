@@ -39,6 +39,11 @@ Fits a univariable Cox proportional hazards model, validates the proportional
 hazards assumption, formats coefficients with explicit reference levels,
 generates plain-language clinical interpretations, and gathers model fit metrics.
 }
+\examples{
+df <- transform(survival::lung, outcome = survival::Surv(time, status))
+fit <- cox_single(df, feature = "age")
+fit
+}
 \seealso{
 [cox_multi()], [cox_check()], [km_single()], [cbe_cox_table()],
   [plot_cox_forest()], [plot_cox_survival()], [plot_cox_marginal()]

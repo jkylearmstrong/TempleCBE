@@ -19,3 +19,8 @@ Invisibly returns a tibble of the stage breakdown.
 Summarizes total nodes, edges, staleness status, artifact role counts,
 and a stage-by-role breakdown table.
 }
+\examples{
+raw <- FilePath("raw", "raw.csv", stage = "ingest")
+mod <- FileOutputs("mod", "mod.qmd", dependencies = list(raw), stage = "model")
+pipeline_summary(list(raw, mod))
+}

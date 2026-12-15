@@ -54,7 +54,7 @@ cut_with_missing_category <- function(x, n_bins = 3, labels = NULL, missing_labe
 #' Fits `Surv(time, status) ~ bins` where the bins come from [cut_with_missing_category()]
 #' and reports each level against the reference (the lowest bin).
 #'
-#' @param data A data frame.
+#' @inheritParams balance_smd
 #' @param time_col,status_col Survival time and event indicator.
 #' @param feature Numeric feature column.
 #' @param n_bins,labels,missing_label,reference,subset_mask See [cut_with_missing_category()].

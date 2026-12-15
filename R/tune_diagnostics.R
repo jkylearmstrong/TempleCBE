@@ -30,6 +30,13 @@ NULL
 #'   \item{fitted}{A tibble of predicted values across the alpha continuum}
 #'   \item{data}{The deduplicated per-split fit data used for modeling}
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2", "Fold3"), each = 3),
+#'   alpha = rep(c(0.2, 0.5, 0.8), times = 3),
+#'   IBS = c(0.18, 0.16, 0.17, 0.20, 0.19, 0.18, 0.17, 0.15, 0.16)
+#' )
+#' fit_ibs_mixed_model(df)
 fit_ibs_mixed_model <- function(data, log_ibs = TRUE) {
   if (!is.data.frame(data) || nrow(data) == 0L) {
     stop("`data` must be a non-empty data frame.", call. = FALSE)
@@ -372,6 +379,13 @@ plot_tune_coef_boxplot <- function(data, top_n = NULL, label_map = NULL, style =
 #' @return A tibble of per-alpha IBS statistics. Columns renamed through
 #'   `label_map` carry their mapped labels as names.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+#'   alpha = c(0.2, 0.8, 0.2, 0.8),
+#'   IBS = c(0.18, 0.17, 0.20, 0.19)
+#' )
+#' tbl_tune_alpha(df)
 tbl_tune_alpha <- function(data, label_map = NULL, style = NULL) {
   if (!all(c("alpha", "IBS") %in% names(data))) {
     stop("`data` must contain 'alpha' and 'IBS' columns.", call. = FALSE)
@@ -423,6 +437,13 @@ tbl_tune_alpha <- function(data, label_map = NULL, style = NULL) {
 #' @inheritParams plot_tune_ibs_by_resample
 #' @return A tibble of feature coefficient stability statistics.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+#'   term = rep(c("age", "bmi"), each = 2),
+#'   estimate = c(0.04, 0.05, -0.12, -0.10)
+#' )
+#' tbl_tune_coef(df)
 tbl_tune_coef <- function(data, label_map = NULL, style = NULL) {
   if (!all(c("term", "estimate") %in% names(data))) {
     stop("`data` must contain 'term' and 'estimate' columns.", call. = FALSE)

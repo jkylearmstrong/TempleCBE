@@ -13,7 +13,7 @@
 #' once). Features that failed or have no p-value are left out of the adjustment, so `p_adj` is
 #' adjusted over the fitted features only.
 #'
-#' @param data A data frame.
+#' @inheritParams balance_smd
 #' @param time,status Names of the follow-up time and event columns (event 1/`TRUE`, censored 0/`FALSE`).
 #' @param features Character vector of feature columns.
 #' @param time_start Optional name of a start-time column for start-stop (counting process) data;

@@ -52,7 +52,7 @@
 #'
 #' @param formula A mixed-model formula with a random-effect term, for example
 #'   `y ~ x1 + x2 + (1 | id)`.
-#' @param data A data frame.
+#' @inheritParams balance_smd
 #' @param group Name of the column that identifies the groups to resample (the
 #'   grouping factor of the random effect; a warning is given when it is not one of
 #'   the formula's grouping factors). Missing values are an error; unused factor levels

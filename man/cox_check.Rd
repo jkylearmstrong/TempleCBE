@@ -29,6 +29,10 @@ fitted \code{survival::coxph} model, or on a \code{cbe_cox} or
 \code{cbe_cox_multi} object. Wraps \code{survival::cox.zph()} with a tidy
 per-term table, a per-term violation flag, and an automated text summary.
 }
+\examples{
+fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+cox_check(fit)
+}
 \seealso{
 [cox_single()], [cox_multi()]
 }

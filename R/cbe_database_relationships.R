@@ -271,7 +271,7 @@ autoplot.cbe_database_relationships <- function(object, type = c("graph", "venn"
       ggraph::geom_node_point(color = "#a41e35", size = 12) +
       ggraph::geom_node_text(ggplot2::aes(label = .data$name), color = "white", fontface = "bold", size = 3.5) +
       ggplot2::labs(title = "Database Relational Schema (ER Graph)") +
-      ggraph::theme_graph()
+      ggraph::theme_graph(base_family = "sans")
     return(p)
   }
 

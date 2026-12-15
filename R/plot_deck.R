@@ -438,6 +438,8 @@ plot_missingness <- function(data,
 #'   \item{has_zero}{Logical indicating whether any table cell had zero count.}
 #'   \item{note}{Formatted institutional table note.}
 #' @export
+#' @examples
+#' table_two_by_two(mtcars, row_var = "am", col_var = "vs")
 table_two_by_two <- function(data, row_var, col_var, row_label = row_var, col_label = col_var,
                              midp = NULL, conf.level = 0.95) {
   d <- data |> dplyr::filter(!is.na(.data[[row_var]]), !is.na(.data[[col_var]]))
