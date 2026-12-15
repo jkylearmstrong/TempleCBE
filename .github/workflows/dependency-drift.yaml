@@ -1,0 +1,247 @@
+# Weekly check against the dependencies as they are now, not as they were when the CI image was pinned.
+#
+# The push and pull-request checks run in the pinned CI image (.github/ci-image), so a new CRAN release
+# that breaks TempleCBE (haven's `haven_meta` attribute, 2026-12) shows up first on r-universe, not here.
+# This workflow closes that gap:
+#
+# * current-deps: R CMD check in the newest CI image (`latest`, rebuilt every Monday by ci-image.yml)
+#   with every dependency upgraded to its newest version. When it passes, its summary prints the line
+#   to put in .github/ci-image to move the pinned CI to that image.
+# * r-floor: R CMD check on the oldest R that DESCRIPTION allows (Depends: R (>= 4.4.0)) with the
+#   hard dependencies (Imports) at their newest versions that install there, plus every Suggests
+#   package that still installs on that R. Some may need a newer R (Deriv in 2026-12); the job lists
+#   them, and their tests must skip, as they would for a user on the floor R. If an Import no longer
+#   installs on the floor R, raise the floor in DESCRIPTION (and here) rather than leave a promise
+#   CI does not keep. (The floor was R 4.2 until 2026-12, when this job found that pec/rms, the
+#   `cbe_database` set-operation methods and a test mock did not work there.)
+#
+# It runs on Tuesdays (after Monday's image build), after each ci-image build on master, by hand, and
+# on pull requests that change DESCRIPTION, the pinned image or this file. A failed scheduled run opens
+# (or comments on) an issue labelled dependency-drift.
+name: dependency-drift
+
+on:
+  schedule:
+    - cron: '41 6 * * 2'
+  workflow_run:
+    workflows: [ci-image]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths:
+      - DESCRIPTION
+      - .github/ci-image
+      - .github/scripts/read_ci_image.sh
+      - .github/workflows/dependency-drift.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  current-deps:
+    # after an image build, only when it published (a failed build leaves `latest` where it was)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    name: current dependencies (latest CI image)
+    container: ghcr.io/jkylearmstrong/templecbe-ci:latest
+    env:
+      # the repository's .Rprofile activates renv, which would hide the packages of the image
+      RENV_CONFIG_AUTOLOADER_ENABLED: "FALSE"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      LANGUAGE: en_US:en
+      TESTTHAT_PARALLEL: "FALSE"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # upgrade = TRUE: also take what CRAN released since the image was built; no cache, so a
+      # cached library never hides a new release
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+          upgrade: 'TRUE'
+          cache: false
+
+      - name: Package versions tested
+        run: |
+          ip <- installed.packages()[, c("Package", "Version")]
+          d <- read.dcf("DESCRIPTION", fields = c("Imports", "Suggests"))
+          pk <- unique(trimws(sub("[(].*", "", unlist(strsplit(gsub("\n", " ", d), ",")))))
+          pk <- sort(pk[nzchar(pk) & !is.na(pk)])
+          v <- ip[match(pk, ip[, "Package"]), "Version"]
+          cat(R.version.string, "\n")
+          print(data.frame(package = pk, version = v), row.names = FALSE)
+        shell: Rscript {0}
+
+      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          upload-snapshots: true
+          args: 'c("--no-manual")'
+
+  r-floor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    name: oldest supported R (4.4)
+    env:
+      # renv.lock pins R 4.6 packages; this job installs into the site library instead
+      RENV_CONFIG_AUTOLOADER_ENABLED: "FALSE"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      LANGUAGE: en_US:en
+      TESTTHAT_PARALLEL: "FALSE"
+      # some Suggests do not install on this R (see the top of this file); tests that need one skip
+      _R_CHECK_FORCE_SUGGESTS_: "false"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+
+      # keep in step with Depends: R (>= ...) in DESCRIPTION
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: '4.4'
+          use-public-rspm: true
+
+      - name: Check that this job tests the DESCRIPTION floor
+        run: |
+          dep <- read.dcf("DESCRIPTION", fields = "Depends")[1, 1]
+          floor <- sub(".*R \\(>= *([0-9.]+)\\).*", "\\1", gsub("\n", " ", dep))
+          here <- paste(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")
+          if (!identical(paste(strsplit(floor, ".", fixed = TRUE)[[1]][1:2], collapse = "."), here)) {
+            stop("DESCRIPTION says R (>= ", floor, ") but this job runs R ", getRversion(),
+                 ": update r-version in dependency-drift.yaml", call. = FALSE)
+          }
+          cat("DESCRIPTION floor", floor, "- testing", R.version.string, "\n")
+        shell: Rscript {0}
+
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: |
+            any::rcmdcheck
+            any::testthat
+          upgrade: 'TRUE'
+          cache: false
+
+      # Suggests one by one would be slow; install.packages() skips those whose newest release needs
+      # a newer R (available.packages() filters them out), so one call installs what can be installed
+      - name: Install the Suggests that install on this R
+        run: |
+          d <- read.dcf("DESCRIPTION", fields = "Suggests")[1, 1]
+          pk <- unique(trimws(sub("[(].*", "", strsplit(gsub("\n", " ", d), ",")[[1]])))
+          pk <- pk[nzchar(pk)]
+          todo <- pk[!vapply(pk, requireNamespace, logical(1), quietly = TRUE)]
+          if (length(todo)) suppressWarnings(install.packages(todo, Ncpus = 4L))
+          miss <- pk[!vapply(pk, requireNamespace, logical(1), quietly = TRUE)]
+          cat(length(pk) - length(miss), "of", length(pk), "Suggests installed on", R.version.string, "\n")
+          if (length(miss)) {
+            cat("::notice title=Suggests not installable on R", as.character(getRversion()), "::",
+                paste(miss, collapse = ", "), "\n", sep = "")
+          }
+        shell: Rscript {0}
+
+      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          upload-snapshots: true
+          args: 'c("--no-manual", "--ignore-vignettes")'
+          build_args: 'c("--no-build-vignettes")'
+
+  # After both checks: the image the pinned CI could move to. Runs even when a check failed, so the
+  # summary says which image was tested; it only recommends the move when current-deps passed.
+  pin-suggestion:
+    needs: [current-deps, r-floor]
+    if: always() && needs.current-deps.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+
+      - name: Compare the pinned image with the newest
+        env:
+          CURRENT: ${{ needs.current-deps.result }}
+          FLOOR: ${{ needs.r-floor.result }}
+        run: |
+          set -euo pipefail
+          pinned=$(bash .github/scripts/read_ci_image.sh | sed 's/^ref=//')
+          repo=jkylearmstrong/templecbe-ci
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r .token)
+          accept='application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json'
+          digest_of() {
+            curl -fsSI -H "Authorization: Bearer $token" -H "Accept: $accept" \
+              "https://ghcr.io/v2/${repo}/manifests/$1" | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:"{print $2}'
+          }
+          latest=$(digest_of latest)
+          # the dated tag that names the same image as latest (ci-image.yml pushes both)
+          dated=""
+          for t in $(curl -fsS -H "Authorization: Bearer $token" "https://ghcr.io/v2/${repo}/tags/list?n=1000" \
+                       | jq -r '.tags[]' | grep -E '^[0-9]{8}$' | sort -r | head -n 5); do
+            if [ "$(digest_of "$t")" = "$latest" ]; then dated=$t; break; fi
+          done
+          {
+            echo "## CI image"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| pinned (.github/ci-image) | \`${pinned}\` |"
+            echo "| newest (latest) | \`${dated:-?}@${latest}\` |"
+            echo "| current dependencies | ${CURRENT} |"
+            echo "| R floor (4.4) | ${FLOOR} |"
+            echo
+            if [ "${pinned#*@}" = "$latest" ]; then
+              echo "The pinned image is already the newest."
+            elif [ "$CURRENT" = success ] && [ -n "$dated" ]; then
+              echo "The newest image passed R CMD check. To move CI to it, put this line in \`.github/ci-image\`:"
+              echo
+              echo '```'
+              echo "ghcr.io/${repo}:${dated}@${latest}"
+              echo '```'
+            else
+              echo "Not recommending a move: the check in the newest image did not pass (or its dated tag was not found)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+
+  # A failed unattended run (schedule or after an image build) opens an issue, or comments on the open
+  # one, so the drift is seen here before r-universe reports it.
+  report:
+    needs: [current-deps, r-floor]
+    if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_run')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CURRENT: ${{ needs.current-deps.result }}
+          FLOOR: ${{ needs.r-floor.result }}
+        run: |
+          set -euo pipefail
+          body="Weekly dependency check failed: current dependencies **${CURRENT}**, R floor (4.4) **${FLOOR}**. Run: ${RUN_URL}"
+          gh label create dependency-drift --color D93F0B --description "Weekly dependency-drift check failed" 2>/dev/null || true
+          n=$(gh issue list --label dependency-drift --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "$body"
+          else
+            gh issue create --title "Dependency drift: weekly check failed" --label dependency-drift --body "$body"
+          fi

@@ -20,7 +20,7 @@ Encoding: UTF-8
 URL: https://github.com/jkylearmstrong/TempleCBE, https://jkylearmstrong.github.io/TempleCBE/
 BugReports: https://github.com/jkylearmstrong/TempleCBE/issues
 Depends:
-    R (>= 4.2.0)
+    R (>= 4.4.0)
 Imports:
     broom,
     codetools,
