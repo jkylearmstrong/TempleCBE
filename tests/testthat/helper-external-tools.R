@@ -65,3 +65,19 @@ skip_if_no_word_com <- function() {
     testthat::skip("Microsoft Word is not registered as a COM server")
   }
 }
+
+# Quarto is different from the tools above: no opt-in, because rendering a
+# small document is quick. But the quarto R package is only a wrapper, so a
+# machine can have the package without the CLI (the r-universe Windows image
+# does), and a real render then fails with "Quarto command-line tools path not
+# found" instead of skipping. Use this in every test that renders through
+# quarto::quarto_render() for real; tests that mock quarto_render() need only
+# skip_if_not_installed("quarto").
+skip_if_no_quarto_cli <- function() {
+  testthat::skip_if_not_installed("quarto")
+  path <- tryCatch(quarto::quarto_path(), error = function(e) NULL)
+  if (is.null(path) || !nzchar(path)) {
+    testthat::skip("Quarto CLI not available")
+  }
+  invisible(path)
+}
