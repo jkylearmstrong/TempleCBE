@@ -1,4 +1,4 @@
-# TempleCBE 0.14.0.9000
+# TempleCBE 0.14.0.9000 (development version)
 
 ## New features
 
@@ -8,6 +8,11 @@
 
 * In gap mode `glmnet_IBS()`'s default `eval_time` grid is the deciles of the analysis-set gap event times; `time_data` stop times (calendar times) are no longer used as gap times. `censoring_weights = "none"` is an error in gap mode (the gap-time Brier score is defined with gap-level IPCW only), and a failed fit reports `IBS = failure_ibs` instead of `NA`. `nested_survival_run()` still skips the censoring-weights comparison in gap mode.
 * Gap-mode checkpoints of `tune_alpha_by_split()`, `score_outer()` and `nested_survival_run()` written before this change (with `IBS = NA`) are recomputed once; other checkpoints are unaffected.
+
+## Fixes
+
+* `read_sas_data()` now drops the `haven_meta` attribute that haven 2.6.0 attaches to a data frame read from SAS and to each of its columns, so a `write_sas_data()` / `read_sas_data()` round trip compares equal to the data that was written again. Pass `keep_meta = TRUE` to keep haven's metadata (SAS formats and widths, which haven reuses when the data is written back). `rossi_data(format = "sas")` drops it too. Labels are untouched.
+* Tests that render a document through Quarto now skip when the Quarto CLI is missing (new test helper `skip_if_no_quarto_cli()`), instead of failing with "Quarto command-line tools path not found" on machines that have the quarto R package but not the CLI, such as the r-universe Windows builders.
 
 # TempleCBE 0.14.0
 

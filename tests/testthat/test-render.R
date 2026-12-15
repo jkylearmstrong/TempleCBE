@@ -3,13 +3,13 @@
 withr::local_options(templecbe_suppress_renv_warning = TRUE)
 
 test_that("render errors on a missing path", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_not_installed("quarto")
   expect_error(render_pipeline(file.path(tempdir(), "does-not-exist.qmd")), "not found")
   expect_error(render_pipeline(file.path(tempdir(), "does-not-exist.qmd")), "not found")
 })
 
 test_that("render renders a single file and reports timing/status", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_single")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -40,7 +40,7 @@ test_that("render renders a single file and reports timing/status", {
 })
 
 test_that("render renders every matching file in a directory", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_dir")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -65,7 +65,7 @@ test_that("render renders every matching file in a directory", {
 })
 
 test_that("render accepts a list of file paths", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_list")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -93,7 +93,7 @@ test_that("render accepts a list of file paths", {
 })
 
 test_that("render renders from computeGraph FileOutputs and pipeline lists", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_computegraph")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -134,7 +134,7 @@ test_that("render renders from computeGraph FileOutputs and pipeline lists", {
 })
 
 test_that("render extracts formats from document YAML when formats = 'yaml'", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_yaml")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -159,7 +159,7 @@ test_that("render extracts formats from document YAML when formats = 'yaml'", {
 })
 
 test_that("computeGraph pipeline_config(default_formats) overrides defaults", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_options")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -188,7 +188,7 @@ test_that("computeGraph pipeline_config(default_formats) overrides defaults", {
 })
 
 test_that("render forwards dots (...) to backend engines", {
-  skip_if_not(requireNamespace("quarto", quietly = TRUE), "quarto package not available")
+  skip_if_no_quarto_cli()
 
   tmp_dir <- file.path(tempdir(), "test_render_dots")
   dir.create(tmp_dir, showWarnings = FALSE, recursive = TRUE)
@@ -339,7 +339,7 @@ test_that("render on_error = 'stop' halts immediately on failure", {
     "```"
   ), bad_file)
 
-  skip_if_not(requireNamespace("quarto", quietly = TRUE))
+  skip_if_no_quarto_cli()
 
   expect_error(
     render_pipeline(bad_file, formats = "gfm", on_error = "stop"),
