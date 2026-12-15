@@ -73,6 +73,7 @@ S3method(predict,cv_coxnet)
 S3method(predict,fine_gray_model)
 S3method(predict,joint_model)
 S3method(predict,joint_readmission_death)
+S3method(predict,minipatch_ensemble)
 S3method(print,balance_smd)
 S3method(print,boot_lmer)
 S3method(print,cbe_clean_checkpoints)
@@ -105,6 +106,7 @@ S3method(print,joint_model)
 S3method(print,joint_readmission_death)
 S3method(print,km_lifetest_comparison)
 S3method(print,loco_mp_coxnet)
+S3method(print,minipatch_ensemble)
 S3method(print,nested_survival_run)
 S3method(print,python_export)
 S3method(print,recurrent_cox)
@@ -307,6 +309,7 @@ export(fine_gray)
 export(first_significant_cutpoint)
 export(fit_ibs_mixed_model)
 export(fit_lmer_safely)
+export(fit_minipatch_ensemble)
 export(fit_resamples_checkpointed)
 export(fit_resamples_start_stop)
 export(flag_outliers)
@@ -365,6 +368,7 @@ export(km_summary_to_prism)
 export(list_stage_data_artifacts)
 export(lmm_single)
 export(load_pipeline)
+export(loco_importance)
 export(loco_mp_coxnet)
 export(make_excel_names)
 export(manhattan_plot)
@@ -604,6 +608,7 @@ export(tune_grid_start_stop)
 export(tune_impute_dataset)
 export(tune_impute_numeric)
 export(tune_impute_workflows)
+export(tune_minipatch_size)
 export(tune_over_alpha)
 export(tune_race_start_stop)
 export(tune_race_survival)
@@ -641,51 +646,37 @@ exportClasses(FileUses)
 exportMethods(initialize)
 exportMethods(show)
 importFrom(corrplot,corrplot)
-importFrom(dplyr,
-  "%>%",
-  if_else,
-  mutate,
-  select,
-  summarise,
-  ungroup
-)
-importFrom(generics,
-  required_pkgs,
-  tidy
-)
-importFrom(methods,
-  .hasSlot,
-  callNextMethod,
-  initialize,
-  is,
-  new,
-  setClass,
-  setGeneric,
-  setMethod,
-  show
-)
-importFrom(recipes,
-  add_step,
-  rand_id,
-  step
-)
-importFrom(rlang,
-  "%||%",
-  ":=",
-  .data,
-  enquo,
-  enquos,
-  na_chr,
-  na_dbl,
-  quo_is_null
-)
-importFrom(stats,
-  ecdf,
-  sd
-)
-importFrom(tibble,
-  as_tibble,
-  tibble
-)
+importFrom(dplyr,"%>%")
+importFrom(dplyr,if_else)
+importFrom(dplyr,mutate)
+importFrom(dplyr,select)
+importFrom(dplyr,summarise)
+importFrom(dplyr,ungroup)
+importFrom(generics,required_pkgs)
+importFrom(generics,tidy)
+importFrom(methods,.hasSlot)
+importFrom(methods,callNextMethod)
+importFrom(methods,initialize)
+importFrom(methods,is)
+importFrom(methods,new)
+importFrom(methods,setClass)
+importFrom(methods,setGeneric)
+importFrom(methods,setMethod)
+importFrom(methods,show)
+importFrom(recipes,add_step)
+importFrom(recipes,rand_id)
+importFrom(recipes,step)
+importFrom(rlang,"%||%")
+importFrom(rlang,":=")
+importFrom(rlang,.data)
+importFrom(rlang,enquo)
+importFrom(rlang,enquos)
+importFrom(rlang,na_chr)
+importFrom(rlang,na_dbl)
+importFrom(rlang,quo_is_null)
+importFrom(stats,ecdf)
+importFrom(stats,sd)
+importFrom(tibble,as_tibble)
+importFrom(tibble,tibble)
 importFrom(tidyr,pivot_longer)
 importFrom(utils,head)

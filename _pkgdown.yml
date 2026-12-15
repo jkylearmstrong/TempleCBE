@@ -41,6 +41,7 @@ articles:
       - reticulate_export
       - pca_analysis
       - competing_risks_and_imputation
+      - minipatch_loco
 
 reference:
   - title: Data Quality & Missingness Analysis
@@ -238,6 +239,9 @@ reference:
       - loco_mp_coxnet
       - autoplot.loco_mp_coxnet
       - tidy.loco_mp_coxnet
+      - fit_minipatch_ensemble
+      - loco_importance
+      - tune_minipatch_size
 
   - title: Joint Survival-Status-Time Models
     desc: >
