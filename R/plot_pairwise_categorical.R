@@ -638,6 +638,8 @@ cbe_contingency_plot <- function(data, var1 = NULL, var2 = NULL,
 #' @inheritParams cbe_contingency_plot
 #' @return A \code{ggplot} object or invisibly the contingency table.
 #' @export
+#' @examples
+#' cbe_balloon_plot(mtcars, "am", "vs")
 cbe_balloon_plot <- function(data, var1 = NULL, var2 = NULL,
                              label1 = NULL, label2 = NULL,
                              engine = c("ggplot", "corrplot", "ggpubr"),
@@ -667,6 +669,8 @@ cbe_balloon_plot <- function(data, var1 = NULL, var2 = NULL,
 #' @inheritParams cbe_contingency_plot
 #' @return A \code{ggplot} object.
 #' @export
+#' @examples
+#' cbe_bar_plot(mtcars, "am", "vs")
 cbe_bar_plot <- function(data, var1 = NULL, var2 = NULL,
                          label1 = NULL, label2 = NULL,
                          bar_position = c("fill", "dodge", "stack"),
@@ -691,6 +695,8 @@ cbe_bar_plot <- function(data, var1 = NULL, var2 = NULL,
 #' @inheritParams cbe_contingency_plot
 #' @return A \code{ggplot} object.
 #' @export
+#' @examples
+#' cbe_mosaic_plot(mtcars, "am", "vs")
 cbe_mosaic_plot <- function(data, var1 = NULL, var2 = NULL,
                             label1 = NULL, label2 = NULL,
                             show_counts = TRUE,
@@ -713,6 +719,8 @@ cbe_mosaic_plot <- function(data, var1 = NULL, var2 = NULL,
 #' @inheritParams cbe_contingency_plot
 #' @return A \code{ggplot} object.
 #' @export
+#' @examples
+#' cbe_heatmap_plot(mtcars, "am", "vs")
 cbe_heatmap_plot <- function(data, var1 = NULL, var2 = NULL,
                              label1 = NULL, label2 = NULL,
                              fill_colors = c("#F4F4F4", "#A41E35"),
@@ -907,6 +915,8 @@ cbe_four_quadrant_report <- function(data, var1 = NULL, var2 = NULL,
 #' @inheritParams cbe_contingency_plot
 #' @return A \code{ggplot} object or invisibly the contingency table.
 #' @export
+#' @examples
+#' cbe_square_plot(mtcars, "am", "vs")
 cbe_square_plot <- function(data, var1 = NULL, var2 = NULL,
                             label1 = NULL, label2 = NULL,
                             test = c("auto", "exact", "chisq", "fisher"),

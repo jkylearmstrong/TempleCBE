@@ -22,6 +22,10 @@ A `ggplot2` object.
 Displays the profile of log-rank statistics (-log10(p)) across evaluated
 candidate cutpoints, highlighting the optimal threshold.
 }
+\examples{
+res <- km_cutpoint_search(survival::lung, time_col = "time", status_col = "status", var_col = "age")
+plot_km_cutpoints(res)
+}
 \seealso{
 [km_cutpoint_search()], [plot_cutpoint_bar()]
 }

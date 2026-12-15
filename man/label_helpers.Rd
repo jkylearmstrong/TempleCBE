@@ -3,6 +3,10 @@
 \name{label_helpers}
 \alias{label_helpers}
 \title{Variable Label and Excel Header Helpers}
+\value{
+None; this topic documents the label helper function family. See
+  the individual functions for return values.
+}
 \description{
 Utilities for converting raw or snake_case column names to human-readable
 display names, formatting Excel-safe column headers, and copying variable

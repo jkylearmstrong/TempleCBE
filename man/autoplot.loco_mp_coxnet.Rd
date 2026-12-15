@@ -27,3 +27,9 @@ its bar excludes 0. The two criteria can disagree in either direction: with
 \code{alpha / 2} and \code{alpha} has a bar that still crosses 0, and after a
 correction such as Bonferroni a bar that excludes 0 can be "Not Significant".
 }
+\examples{
+\donttest{
+res <- loco_importance(survival::lung, formula = survival::Surv(time, status) ~ age + sex, B = 10)
+ggplot2::autoplot(res)
+}
+}

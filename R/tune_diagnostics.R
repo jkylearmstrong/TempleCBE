@@ -4,6 +4,8 @@
 #' models for evaluating hyperparameter tuning results from [tune_alpha_by_split()]
 #' and [tune_over_alpha()].
 #'
+#' @return None; this topic documents the tuning diagnostics function family.
+#'   See the individual functions for return values.
 #' @name tune_diagnostics
 NULL
 
@@ -158,6 +160,13 @@ fit_ibs_mixed_model <- function(data, log_ibs = TRUE) {
 #' @return A `ggplot2` object.
 #' @seealso [fit_ibs_mixed_model()], [plot_tune_lambda_ibs()], [plot_tune_coef_boxplot()]
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2", "Fold3"), each = 3),
+#'   alpha = rep(c(0.2, 0.5, 0.8), times = 3),
+#'   IBS = c(0.18, 0.16, 0.17, 0.20, 0.19, 0.18, 0.17, 0.15, 0.16)
+#' )
+#' plot_tune_alpha_ibs(df)
 plot_tune_alpha_ibs <- function(data,
                                 log_ibs = TRUE,
                                 show_points = TRUE,
@@ -214,6 +223,14 @@ plot_tune_alpha_ibs <- function(data,
 #' @param style Optional label style (`"short"` or `"full"`).
 #' @return A `ggplot2` object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+#'   alpha = c(0.2, 0.8, 0.2, 0.8),
+#'   lambda = c(0.01, 0.05, 0.02, 0.04),
+#'   IBS = c(0.18, 0.17, 0.20, 0.19)
+#' )
+#' plot_tune_lambda_ibs(df)
 plot_tune_lambda_ibs <- function(data, label_map = NULL, style = NULL) {
   if (!all(c("lambda", "IBS", "alpha") %in% names(data))) {
     stop("`data` must contain 'lambda', 'IBS', and 'alpha' columns.", call. = FALSE)
@@ -261,6 +278,13 @@ plot_tune_lambda_ibs <- function(data, label_map = NULL, style = NULL) {
 #' @param style Optional label style (`"short"` or `"full"`).
 #' @return A `ggplot2` object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+#'   alpha = c(0.2, 0.8, 0.2, 0.8),
+#'   IBS = c(0.18, 0.17, 0.20, 0.19)
+#' )
+#' plot_tune_ibs_by_resample(df)
 plot_tune_ibs_by_resample <- function(data, label_map = NULL, style = NULL) {
   split_col <- .tune_split_col(data) %||% stop("`data` must contain a split identifier column.", call. = FALSE)
   keep_cols <- c(split_col, "alpha", "IBS")
@@ -285,13 +309,17 @@ plot_tune_ibs_by_resample <- function(data, label_map = NULL, style = NULL) {
 #' Generates horizontal boxplots showing the stability and shrinkage of coefficient
 #' estimates for each feature across resamples.
 #'
-#' @param data A data frame from [tune_alpha_by_split()].
+#' @inheritParams plot_tune_ibs_by_resample
 #' @param top_n Optional integer limit on the number of features to plot (ordered
 #'   by median absolute effect size).
-#' @param label_map Optional label mapping (see [cbe_labels()]).
-#' @param style Optional label style (`"short"` or `"full"`).
 #' @return A `ggplot2` object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   term = rep(c("age", "bmi"), each = 3),
+#'   estimate = c(0.04, 0.05, 0.03, -0.12, -0.10, -0.15)
+#' )
+#' plot_tune_coef_boxplot(df)
 plot_tune_coef_boxplot <- function(data, top_n = NULL, label_map = NULL, style = NULL) {
   if (!all(c("term", "estimate") %in% names(data))) {
     stop("`data` must contain 'term' and 'estimate' columns.", call. = FALSE)
@@ -392,9 +420,7 @@ tbl_tune_alpha <- function(data, label_map = NULL, style = NULL) {
 #' alone would overstate the proportion whenever several alphas are tuned per
 #' split.
 #'
-#' @param data A data frame from [tune_alpha_by_split()].
-#' @param label_map Optional label mapping (see [cbe_labels()]).
-#' @param style Optional label style (`"short"` or `"full"`).
+#' @inheritParams plot_tune_ibs_by_resample
 #' @return A tibble of feature coefficient stability statistics.
 #' @export
 tbl_tune_coef <- function(data, label_map = NULL, style = NULL) {

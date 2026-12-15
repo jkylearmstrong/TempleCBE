@@ -19,3 +19,8 @@ A `ggplot2` object.
 \description{
 Displays overlapping density ridgelines comparing observed versus imputed distributions.
 }
+\examples{
+orig <- data.frame(x = c(1.2, NA, 3.4, NA, 2.1, 4.0))
+imp  <- data.frame(x = c(1.2, 2.5, 3.4, 2.8, 2.1, 4.0))
+plot_imputed_ridgeline(orig, imp, cols = "x")
+}

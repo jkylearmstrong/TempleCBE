@@ -11,6 +11,9 @@
 
 \item{...}{Additional arguments.}
 }
+\value{
+Invisibly returns the input \code{x} object.
+}
 \description{
 Print Method for Joint Models
 }

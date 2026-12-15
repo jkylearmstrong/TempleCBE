@@ -46,8 +46,9 @@ invalidate_downstream_checkpoints <- function(graph,
   norm <- function(p) normalizePath(p, winslash = "/", mustWork = FALSE)
 
   # every distinct node, with the names it depends on
-  nodes <- list()
-  add <- function(x) if (is.null(nodes[[x@name]])) nodes[[x@name]] <<- x
+  state <- new.env(parent = emptyenv())
+  state$nodes <- list()
+  add <- function(x) if (is.null(state$nodes[[x@name]])) state$nodes[[x@name]] <- x
   deps <- list()
   for (x in graph) {
     add(x)
@@ -56,14 +57,14 @@ invalidate_downstream_checkpoints <- function(graph,
     }
   }
   # edge: dependency -> producing node, and producing node -> its outputs
-  edges <- list()
-  link <- function(from, to) edges[[from]] <<- unique(c(edges[[from]], to))
+  state$edges <- list()
+  link <- function(from, to) state$edges[[from]] <- unique(c(state$edges[[from]], to))
   for (x in graph) {
     if (is(x, "FileUses")) for (d in x@dependencies) link(d@name, x@name)
     if (is(x, "FileOutputs")) for (o in x@output) { add(o); link(x@name, o@name) }
   }
 
-  start <- names(nodes)[vapply(nodes, function(n) n@name == modified_node || norm(n@path) == norm(modified_node), logical(1))]
+  start <- names(state$nodes)[vapply(state$nodes, function(n) n@name == modified_node || norm(n@path) == norm(modified_node), logical(1))]
   if (length(start) == 0L) stop("`modified_node` is not a node of `graph`: ", modified_node, ".", call. = FALSE)
 
   seen <- character()
@@ -71,7 +72,7 @@ invalidate_downstream_checkpoints <- function(graph,
   while (length(queue)) {
     cur <- queue[1L]
     queue <- queue[-1L]
-    for (nx in setdiff(edges[[cur]], c(seen, start))) {
+    for (nx in setdiff(state$edges[[cur]], c(seen, start))) {
       seen <- c(seen, nx)
       queue <- c(queue, nx)
     }
@@ -86,7 +87,7 @@ invalidate_downstream_checkpoints <- function(graph,
   esc <- function(s) gsub("([.|()\\^{}+$*?\\[\\]\\\\])", "\\\\\\1", s)
   hits <- list()
   for (nm in affected) {
-    n <- nodes[[nm]]
+    n <- state$nodes[[nm]]
     stems <- unique(c(n@name, tools::file_path_sans_ext(basename(n@path))))
     rx <- paste0("^(", paste(esc(stems), collapse = "|"), ")([^A-Za-z0-9]|$)")
     stem_hit <- grepl(rx, files) | grepl(paste0("^(", paste(esc(stems), collapse = "|"), ")/"), files)

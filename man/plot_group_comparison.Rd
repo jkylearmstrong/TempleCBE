@@ -35,3 +35,10 @@ A ggplot2 object.
 \description{
 Faceted bar chart comparing biomarker means and standard errors across groups.
 }
+\examples{
+df <- data.frame(
+  group = c("Survived", "Survived", "Died", "Died"),
+  value = c(1.2, 1.4, 2.1, 2.5)
+)
+plot_group_comparison(df, value_col = "value", group_col = "group")
+}

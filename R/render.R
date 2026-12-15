@@ -454,7 +454,8 @@ render_pipeline <- function(path,
     }
   }
 
-  targets <- list()
+  target_state <- new.env(parent = emptyenv())
+  target_state$targets <- list()
   doc_exts <- c("pdf", "docx", "html", "gfm", "md", "rtf", "odt", "pptx", "epub")
 
   add_target <- function(fpath, fmts = NULL, derive_docx = FALSE, node_name = NULL, dependencies = character(), outputs = character()) {
@@ -484,7 +485,7 @@ render_pipeline <- function(path,
       stop("No output formats resolved for '", fpath, "': the formats are empty.", call. = FALSE)
     }
 
-    targets[[length(targets) + 1L]] <<- list(
+    target_state$targets[[length(target_state$targets) + 1L]] <- list(
       name = if (!is.null(node_name) && nzchar(node_name)) node_name else basename(fpath),
       path = fpath,
       formats = resolved_fmts,
@@ -598,6 +599,8 @@ render_pipeline <- function(path,
     stop("Unsupported 'path' argument type: ", class(path)[1], call. = FALSE)
   }
 
+  targets <- target_state$targets
+
   if (length(targets) == 0) {
     if (isTRUE(dry_run)) {
       message("Render plan is empty.")
@@ -689,11 +692,12 @@ render_pipeline <- function(path,
     # `...` arguments that no rendering engine accepts are dropped by the
     # formals filter at each call site below; warn once per document and
     # engine instead of once per format (and instead of never)
-    dropped_warned <- character()
+    warn_state <- new.env(parent = emptyenv())
+    warn_state$dropped_warned <- character()
     warn_dropped_dots <- function(dropped, engine_label) {
       dropped <- setdiff(dropped, upfront_warned)
-      if (length(dropped) == 0L || engine_label %in% dropped_warned) return()
-      dropped_warned <<- c(dropped_warned, engine_label)
+      if (length(dropped) == 0L || engine_label %in% warn_state$dropped_warned) return()
+      warn_state$dropped_warned <- c(warn_state$dropped_warned, engine_label)
       warning(
         "Ignoring unsupported `...` argument(s) for ", engine_label, " when rendering '",
         basename(file_path), "': ", paste(dropped, collapse = ", "), ".",

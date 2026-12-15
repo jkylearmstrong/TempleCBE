@@ -42,3 +42,6 @@ A \code{ggplot} object.
 \description{
 Dedicated wrapper for \code{\link{cbe_contingency_plot}} with \code{type = "heatmap"}.
 }
+\examples{
+cbe_heatmap_plot(mtcars, "am", "vs")
+}

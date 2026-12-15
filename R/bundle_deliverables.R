@@ -90,12 +90,13 @@ package_deliverables <- function(pipeline_objects = list(),
   # (not unlink()) so a junction in the staging folder is removed as a link.
   on.exit(remove_dir_tree(temp_staging), add = TRUE)
 
-  copied_files <- character(0)
+  state <- new.env(parent = emptyenv())
+  state$copied_files <- character(0)
   # Copies one deliverable into the staging folder and records it; a copy that
   # fails is said so and does not count as packaged.
   stage_deliverable <- function(from, dest) {
     if (!dir.exists(from) && isTRUE(suppressWarnings(file.copy(from, dest, overwrite = TRUE)))) {
-      copied_files <<- c(copied_files, dest)
+      state$copied_files <- c(state$copied_files, dest)
     } else {
       warning("Could not copy '", from, "' into the archive; it is left out.", call. = FALSE)
     }
@@ -121,7 +122,7 @@ package_deliverables <- function(pipeline_objects = list(),
         if (is.na(fmt_ext)) fmt_ext <- fmt
         expected_path <- sub("\\.[^.]+$", paste0(".", fmt_ext), obj@path)
         if (file.exists(expected_path)) {
-          dest_file <- unique_staging_path(dest_stage, basename(expected_path), copied_files)
+          dest_file <- unique_staging_path(dest_stage, basename(expected_path), state$copied_files)
           stage_deliverable(expected_path, dest_file)
         }
       }
@@ -136,13 +137,13 @@ package_deliverables <- function(pipeline_objects = list(),
     for (item in data_deliverables) {
       p <- if (inherits(item, "FilePath")) item@path else as.character(item)
       if (file.exists(p)) {
-        dest_file <- unique_staging_path(data_dest, basename(p), copied_files)
+        dest_file <- unique_staging_path(data_dest, basename(p), state$copied_files)
         stage_deliverable(p, dest_file)
       }
     }
   }
 
-  if (length(copied_files) == 0) {
+  if (length(state$copied_files) == 0) {
     warning("No deliverable files found on disk to package.")
     return(invisible(NULL))
   }
@@ -162,7 +163,7 @@ package_deliverables <- function(pipeline_objects = list(),
     attr(zip_path, "stamp") <- stamp_str
   }
 
-  message(sprintf("Successfully packaged %d files into: %s", length(copied_files), zip_path))
+  message(sprintf("Successfully packaged %d files into: %s", length(state$copied_files), zip_path))
   invisible(zip_path)
 }
 

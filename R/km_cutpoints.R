@@ -4,6 +4,8 @@
 #' the optimal cutpoint maximizing log-rank separation or hazard ratio divergence,
 #' with support for standard right-censored and time-varying counting-process data.
 #'
+#' @return None; this topic documents the Kaplan-Meier cutpoint function family.
+#'   See the individual functions for return values.
 #' @name km_cutpoints
 NULL
 
@@ -18,11 +20,12 @@ NULL
 # One row per selection rule, from the scanned candidates. `eval_cut(c, enforce = FALSE)` scores a
 # cutpoint that is not on the candidate grid (the median, the maxstat estimate).
 .cutpoint_criteria <- function(candidates, vals, cox_coef, alpha, eval_cut, maxstat_cut = NULL) {
-  rows <- list()
+  state <- new.env(parent = emptyenv())
+  state$rows <- list()
   add <- function(name, row) {
     if (is.null(row) || nrow(row) == 0L) return(invisible())
     row$criterion <- name
-    rows[[length(rows) + 1L]] <<- row
+    state$rows[[length(state$rows) + 1L]] <- row
   }
   add("median", eval_cut(stats::median(vals), enforce = FALSE))
   if (!is.null(maxstat_cut)) add("maxstat", eval_cut(maxstat_cut, enforce = FALSE))
@@ -37,7 +40,7 @@ NULL
     add(paste0("first_p<", format(a, scientific = FALSE, drop0trailing = TRUE, trim = TRUE)), s[pick, , drop = FALSE])
   }
   add("lowest_p", candidates[which.min(candidates$p_value), , drop = FALSE])
-  out <- dplyr::bind_rows(rows)
+  out <- dplyr::bind_rows(state$rows)
   out$criterion <- factor(out$criterion, levels = intersect(.cutpoint_criteria_levels(alpha), out$criterion))
   out$neg_log10_p <- .neg_log10_p(out$p_value)
   out[c("criterion", setdiff(names(out), "criterion"))]
@@ -380,6 +383,9 @@ surv_cutpoint_condmc <- function(data,
 #' @return A `ggplot2` object.
 #' @seealso [km_cutpoint_search()], [plot_cutpoint_bar()]
 #' @export
+#' @examples
+#' res <- km_cutpoint_search(survival::lung, time_col = "time", status_col = "status", var_col = "age")
+#' plot_km_cutpoints(res)
 plot_km_cutpoints <- function(x, ..., alpha = c(0.1, 0.05, 0.001)) {
   if (!inherits(x, "cbe_km_cutpoint")) {
     stop("`x` must be a 'cbe_km_cutpoint' object from km_cutpoint_search().", call. = FALSE)

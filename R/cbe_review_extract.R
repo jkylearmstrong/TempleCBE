@@ -327,7 +327,8 @@ docx_review_extract <- function(input_dir = NULL,
   incoming_comments_list <- list()
   incoming_revisions_list <- list()
   incoming_redlines_list <- list()
-  errors_list <- list()
+  errors_state <- new.env(parent = emptyenv())
+  errors_state$errors_list <- list()
   unread_list <- list()
 
   for (doc in valid_docx) {
@@ -340,7 +341,7 @@ docx_review_extract <- function(input_dir = NULL,
       # so absolute paths (the temp folder, the input folder, the home
       # folder with the account name) are replaced by placeholders.
       if (verbose) message(sprintf("Failed processing %s: %s", doc_name, conditionMessage(e)))
-      errors_list[[length(errors_list) + 1]] <<- tibble::tibble(
+      errors_state$errors_list[[length(errors_state$errors_list) + 1]] <- tibble::tibble(
         file = doc_name,
         error = scrub_local_paths(conditionMessage(e), dirname(doc)),
         traceback = scrub_local_paths(paste(conditionCall(e), collapse = "\n"), dirname(doc))
@@ -370,7 +371,7 @@ docx_review_extract <- function(input_dir = NULL,
   incoming_redlines <- if (length(incoming_redlines_list) > 0) dplyr::bind_rows(incoming_redlines_list) else tibble::tibble()
   # Files that could not be read at all, and files that opened but failed to
   # extract, are errors of this run
-  errors_df <- dplyr::bind_rows(invalid_errors, errors_list)
+  errors_df <- dplyr::bind_rows(invalid_errors, errors_state$errors_list)
   if (nrow(errors_df) > 0) {
     errors_df <- errors_df[order(errors_df$file, method = "radix"), ]
     warning(
@@ -1950,8 +1951,9 @@ extract_docx_revisions <- function(doc_xml, filename, min_length = 2) {
 #' @return List of original_text and accepted_text
 #' @noRd
 build_redline_texts <- function(paragraph_node) {
-  orig_parts <- character(0)
-  acc_parts <- character(0)
+  state <- new.env(parent = emptyenv())
+  state$orig_parts <- character(0)
+  state$acc_parts <- character(0)
 
   visit <- function(el, in_ins, in_del, in_moveto, in_movefrom) {
     tag <- xml2::xml_name(el)
@@ -1970,8 +1972,8 @@ build_redline_texts <- function(paragraph_node) {
     if (is_text || is_run_content) {
       txt <- leaf_element_text(tag, xml2::xml_text(el))
       if (!is.na(txt) && nzchar(txt)) {
-        if (!in_ins && !in_moveto) orig_parts <<- c(orig_parts, txt)
-        if (!in_del && !in_movefrom) acc_parts <<- c(acc_parts, txt)
+        if (!in_ins && !in_moveto) state$orig_parts <- c(state$orig_parts, txt)
+        if (!in_del && !in_movefrom) state$acc_parts <- c(state$acc_parts, txt)
       }
       return(NULL)
     }
@@ -1984,8 +1986,8 @@ build_redline_texts <- function(paragraph_node) {
 
   visit(paragraph_node, FALSE, FALSE, FALSE, FALSE)
   list(
-    original_text = clean_review_text(paste(orig_parts, collapse = "")),
-    accepted_text = clean_review_text(paste(acc_parts, collapse = ""))
+    original_text = clean_review_text(paste(state$orig_parts, collapse = "")),
+    accepted_text = clean_review_text(paste(state$acc_parts, collapse = ""))
   )
 }
 
@@ -5098,13 +5100,14 @@ validate_review_tracker <- function(tracker,
     nzchar(v) && !(v %in% bare_forbidden)
   }
 
-  issue_rows <- list()
+  issue_state <- new.env(parent = emptyenv())
+  issue_state$issue_rows <- list()
   add_issue <- function(r_idx, reason_str) {
     # `%||%` does not catch NA (NA is not NULL), so an NA status would land
     # in the report as NA instead of the blank the loop sees
     st <- tracker$status[r_idx]
     st <- if (length(st) == 0L || is.na(st)) "" else as.character(st)
-    issue_rows[[length(issue_rows) + 1L]] <<- tibble::tibble(
+    issue_state$issue_rows[[length(issue_state$issue_rows) + 1L]] <- tibble::tibble(
       row = as.integer(r_idx),
       item_id = item_ids[r_idx],
       file = files[r_idx],
@@ -5164,8 +5167,8 @@ validate_review_tracker <- function(tracker,
     }
   }
 
-  issues_tbl <- if (length(issue_rows) > 0L) {
-    dplyr::bind_rows(issue_rows)
+  issues_tbl <- if (length(issue_state$issue_rows) > 0L) {
+    dplyr::bind_rows(issue_state$issue_rows)
   } else {
     tibble::tibble(
       row = integer(),

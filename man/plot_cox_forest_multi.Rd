@@ -58,6 +58,13 @@ Generates a forest plot from a [cox_multi()] result, grouping terms into
 per-variable blocks (facets) so factor levels stay visually attached to their
 parent variable.
 }
+\examples{
+fit <- cox_multi(
+  survival::lung,
+  formula = survival::Surv(time, status) ~ age + sex
+)
+plot_cox_forest_multi(fit)
+}
 \seealso{
 [cox_multi()], [plot_cox_forest()]
 }

@@ -23,3 +23,11 @@ A ggplot2 or plot object.
 \description{
 Autoplot Method for Database Relationships
 }
+\examples{
+db <- list(
+  patients = data.frame(id = 1:3, age = c(40, 50, 60)),
+  labs = data.frame(id = c(1, 2, 2), crp = c(1.2, 3.4, 2.8))
+)
+rel <- database_relationships(db)
+ggplot2::autoplot(rel)
+}

@@ -75,3 +75,6 @@ p = pformat
 If any cell count is zero, hypothesis testing automatically defaults to the
 mid-p version of Central Fisher's exact test via \code{\link{exact2x2}}.
 }
+\examples{
+cbe_square_plot(mtcars, "am", "vs")
+}

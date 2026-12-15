@@ -76,12 +76,13 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
   # coxph() flags an exhausted iteration budget with a warning (which is passed
   # on to the caller); that is the reliable signal, because the budget is
   # whatever `control = coxph.control(iter.max = )` asked for, not the default.
-  hit_iter_limit <- FALSE
+  state <- new.env(parent = emptyenv())
+  state$hit_iter_limit <- FALSE
   fit <- withCallingHandlers(
     eval(cph_call, environment(), parent.frame()),
     warning = function(w) {
       if (grepl("Ran out of iterations", conditionMessage(w), fixed = TRUE)) {
-        hit_iter_limit <<- TRUE
+        state$hit_iter_limit <- TRUE
       }
     }
   )
@@ -168,7 +169,7 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
     dplyr::mutate(Value = round(Value, 3))
 
   n_iter <- fit$iter
-  converged <- if (is.null(n_iter)) NA else !hit_iter_limit
+  converged <- if (is.null(n_iter)) NA else !state$hit_iter_limit
 
   structure(
     list(
@@ -190,6 +191,7 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
 #'
 #' @param x Object of class \code{cbe_cox_multi}
 #' @param ... Additional arguments (unused)
+#' @return Invisibly returns the input \code{x} object.
 #' @export
 print.cbe_cox_multi <- function(x, ...) {
   cat("=======================================================\n")

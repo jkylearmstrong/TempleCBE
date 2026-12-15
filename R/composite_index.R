@@ -4,6 +4,8 @@
 #' composite prognostic indices, and generating summary tables of component variable
 #' loadings and correlations.
 #'
+#' @return None; this topic documents the composite index function family. See
+#'   the individual functions for return values.
 #' @name composite_index
 NULL
 

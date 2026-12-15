@@ -23,3 +23,10 @@ A `ggplot2` object.
 Generates horizontal boxplots showing the stability and shrinkage of coefficient
 estimates for each feature across resamples.
 }
+\examples{
+df <- data.frame(
+  term = rep(c("age", "bmi"), each = 3),
+  estimate = c(0.04, 0.05, 0.03, -0.12, -0.10, -0.15)
+)
+plot_tune_coef_boxplot(df)
+}

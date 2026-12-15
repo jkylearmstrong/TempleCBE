@@ -128,6 +128,7 @@ km_single <- function(data, outcome = "outcome", feature, conf_level = 0.95) {
 #'
 #' @param x Object of class \code{cbe_km}
 #' @param ... Additional arguments (unused)
+#' @return Invisibly returns the input \code{x} object.
 #' @export
 print.cbe_km <- function(x, ...) {
   cat("=======================================================\n")

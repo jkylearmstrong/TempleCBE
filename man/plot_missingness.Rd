@@ -17,3 +17,11 @@ A ggplot2 object.
 \description{
 Generates dodged percentage bar charts comparing data completeness across modalities.
 }
+\examples{
+df <- data.frame(
+  parameter = c("pH", "pH", "Lactate", "Lactate"),
+  pct = c(0.05, 0.12, 0.08, 0.20),
+  method = c("OSM3/Spin", "ABL", "OSM3/Spin", "ABL")
+)
+plot_missingness(df)
+}

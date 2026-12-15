@@ -50,3 +50,6 @@ A \code{ggplot} object or invisibly the contingency table.
 \description{
 Dedicated wrapper for \code{\link{cbe_contingency_plot}} with \code{type = "balloon"}.
 }
+\examples{
+cbe_balloon_plot(mtcars, "am", "vs")
+}

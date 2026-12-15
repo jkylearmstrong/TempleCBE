@@ -17,3 +17,6 @@ Formatted character string
 \description{
 Format Significant Figures
 }
+\examples{
+fmt_sig(c(0.001234, 123.45), digits = 3)
+}

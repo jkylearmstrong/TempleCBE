@@ -11,6 +11,7 @@ NULL
 #' Official and complementary colors for CBE publications and slide decks.
 #'
 #' @format An object of class \code{character} of length 7.
+#' @return A named character vector of 7 hex color codes.
 #' @keywords datasets
 #' @export
 cbe_palette <- c(
@@ -31,6 +32,10 @@ cbe_palette <- c(
 #' @param base_family Base font family (default: "")
 #' @return A ggplot2 theme object
 #' @export
+#' @examples
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
+#'   theme_cbe()
 theme_cbe <- function(base_size = 11, base_family = "") {
   ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
@@ -50,6 +55,10 @@ theme_cbe <- function(base_size = 11, base_family = "") {
 #' @param base_size Base font size (default: 14)
 #' @return A ggplot2 theme object
 #' @export
+#' @examples
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
+#'   theme_cbe_deck()
 theme_cbe_deck <- function(base_size = 14) {
   theme_cbe(base_size = base_size) +
     ggplot2::theme(
@@ -72,6 +81,10 @@ theme_cbe_deck <- function(base_size = 14) {
 #' @return A ggplot2 theme object
 #' @seealso [theme_cbe()], [theme_cbe_deck()]
 #' @export
+#' @examples
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
+#'   cbe_theme_survival()
 cbe_theme_survival <- function(base_size = 12, base_family = "") {
   theme_cbe(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
@@ -85,7 +98,12 @@ cbe_theme_survival <- function(base_size = 12, base_family = "") {
 #' Discrete Color Scale for Temple CBE
 #'
 #' @param ... Arguments passed to \code{ggplot2::scale_color_manual}
+#' @return A `ggplot2` discrete color scale object.
 #' @export
+#' @examples
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, color = factor(cyl))) +
+#'   ggplot2::geom_point() +
+#'   scale_color_cbe()
 scale_color_cbe <- function(...) {
   ggplot2::scale_color_manual(values = unname(cbe_palette), ...)
 }
@@ -93,7 +111,12 @@ scale_color_cbe <- function(...) {
 #' Discrete Fill Scale for Temple CBE
 #'
 #' @param ... Arguments passed to \code{ggplot2::scale_fill_manual}
+#' @return A `ggplot2` discrete fill scale object.
 #' @export
+#' @examples
+#' ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), fill = factor(cyl))) +
+#'   ggplot2::geom_bar() +
+#'   scale_fill_cbe()
 scale_fill_cbe <- function(...) {
   ggplot2::scale_fill_manual(values = unname(cbe_palette), ...)
 }
@@ -131,6 +154,8 @@ scale_fill_cbe <- function(...) {
 #' @param digits Number of decimal places (default: 1)
 #' @return Formatted character string with '\%'
 #' @export
+#' @examples
+#' fmt_pct(c(0.123, 0.5, 0.995))
 fmt_pct <- function(x, digits = 1) {
   .check_digits(digits)
   .check_zero_to_one(x, "x")
@@ -143,6 +168,8 @@ fmt_pct <- function(x, digits = 1) {
 #' @param digits Number of decimal places (default: 2)
 #' @return Formatted character string
 #' @export
+#' @examples
+#' fmt_num(c(1.2345, 10.5), digits = 2)
 fmt_num <- function(x, digits = 2) {
   .check_digits(digits)
   formatC(x, format = "f", digits = digits)
@@ -154,6 +181,8 @@ fmt_num <- function(x, digits = 2) {
 #' @param digits Number of significant figures (default: 3)
 #' @return Formatted character string
 #' @export
+#' @examples
+#' fmt_sig(c(0.001234, 123.45), digits = 3)
 fmt_sig <- function(x, digits = 3) {
   .check_digits(digits)
   trimws(formatC(x, digits = digits, format = "fg"))
@@ -166,6 +195,8 @@ fmt_sig <- function(x, digits = 3) {
 #' @param p Numeric p-value
 #' @return Formatted string (e.g., "p = 0.034" or "p < 0.001")
 #' @export
+#' @examples
+#' fmt_p(c(0.0002, 0.034, 0.45, NA))
 fmt_p <- function(p) {
   format_p_value(p, digits = 3, prefix = TRUE, na = "\u2014")
 }
@@ -208,6 +239,8 @@ format_p_value <- function(p, digits = 3, prefix = FALSE, na = NA_character_) {
 #' @param digits Number of decimal places (default: 2)
 #' @return Formatted string (e.g., "HR 1.25 (95\% CI 1.05--1.48)")
 #' @export
+#' @examples
+#' fmt_hr(1.25, 1.05, 1.48)
 fmt_hr <- function(hr, conf_low, conf_high, digits = 2) {
   .check_digits(digits)
   sprintf(
@@ -224,6 +257,9 @@ fmt_hr <- function(hr, conf_low, conf_high, digits = 2) {
 #' @param none Fallback text when vector is empty (default: "none")
 #' @return Character string (e.g., "A, B, and C")
 #' @export
+#' @examples
+#' words(c("A", "B", "C"))
+#' words(character())
 words <- function(x, none = "none") {
   if (length(x) == 0) return(none)
   if (requireNamespace("knitr", quietly = TRUE)) {

@@ -32,6 +32,10 @@ visualize_pipeline(
 
 \item{rank_sep}{Separation between successive ranks in inches (default 0.5).}
 }
+\value{
+A `DiagrammeR::grViz` htmlwidget, or a character string of DOT graph
+  code when `extract_graph_code = TRUE`.
+}
 \description{
 Visualize FilePath dependencies with stage-based coloring and staleness check
 }

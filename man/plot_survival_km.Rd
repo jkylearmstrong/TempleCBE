@@ -70,3 +70,7 @@ A ggplot2 object, or (with `risk_table = TRUE`) a `ggsurvfit` plot that draws th
 Renders a clean Kaplan-Meier curve using the Temple Cherry palette, with censor
 marks, confidence ribbons, and percentage-formatted survival axis.
 }
+\examples{
+lung2 <- transform(survival::lung, status = status - 1)
+plot_survival_km(lung2, time_col = "time", status_col = "status", group_col = "sex")
+}

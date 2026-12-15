@@ -244,6 +244,13 @@ cbe_database_venn <- function(db, id_col = "id", title = NULL, ...) {
 #' @param ... Additional arguments passed to plotting backends.
 #' @return A ggplot2 or plot object.
 #' @exportS3Method ggplot2::autoplot
+#' @examples
+#' db <- list(
+#'   patients = data.frame(id = 1:3, age = c(40, 50, 60)),
+#'   labs = data.frame(id = c(1, 2, 2), crp = c(1.2, 3.4, 2.8))
+#' )
+#' rel <- database_relationships(db)
+#' ggplot2::autoplot(rel)
 autoplot.cbe_database_relationships <- function(object, type = c("graph", "venn"), db = NULL, id_col = NULL, ...) {
   type <- match.arg(type)
   if (type == "venn") {
@@ -277,6 +284,13 @@ autoplot.cbe_database_relationships <- function(object, type = c("graph", "venn"
 #' @param ... Additional arguments passed to methods.
 #' @return A ggplot2 object.
 #' @exportS3Method ggplot2::autoplot
+#' @examples
+#' db <- list(
+#'   patients = data.frame(id = 1:3, age = c(40, 50, 60)),
+#'   labs = data.frame(id = c(1, 2, 2), crp = c(1.2, 3.4, 2.8))
+#' )
+#' ki <- check_key_integrity(db, id_col = "id")
+#' ggplot2::autoplot(ki)
 autoplot.cbe_key_integrity <- function(object, ...) {
   df_summary <- tibble::as_tibble(object)
   p <- ggplot2::ggplot(df_summary, ggplot2::aes(x = .data$dataset_name, y = .data$unique_ids)) +
@@ -354,7 +368,9 @@ check_key_integrity <- function(db, id_col, master_dataset = NULL, compare = FAL
   unrepresented_details <- list()
   comparisons <- list()
 
-  res <- lapply(tbl_names, function(nm) {
+  res <- vector("list", length(tbl_names))
+  for (i in seq_along(tbl_names)) {
+    nm <- tbl_names[[i]]
     d <- db[[nm]]
     ids <- stats::na.omit(d[[id_col]])
     u_ids <- unique(ids)
@@ -374,8 +390,8 @@ check_key_integrity <- function(db, id_col, master_dataset = NULL, compare = FAL
       out$orphan_ids_count <- length(orphan_ids)
       out$unrepresented_master_ids <- length(missing_from_master)
 
-      orphan_details[[nm]] <<- orphan_ids
-      unrepresented_details[[nm]] <<- missing_from_master
+      orphan_details[[nm]] <- orphan_ids
+      unrepresented_details[[nm]] <- missing_from_master
 
       if (isTRUE(compare) && nm != master_dataset) {
         # Check if there are common variables to compare beyond the key
@@ -400,14 +416,14 @@ check_key_integrity <- function(db, id_col, master_dataset = NULL, compare = FAL
             error = function(e) NULL
           )
           if (!is.null(cmp)) {
-            comparisons[[nm]] <<- cmp
+            comparisons[[nm]] <- cmp
           }
         }
       }
     }
 
-    out
-  })
+    res[[i]] <- out
+  }
 
   summary_tbl <- dplyr::bind_rows(res)
   attr(summary_tbl, "id_col") <- id_col

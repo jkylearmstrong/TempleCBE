@@ -22,3 +22,7 @@ Generates ggplot2 visualizations of data frame comparisons:
 2-set Venn diagrams of observation/key overlap or variable concordance (leveraging
 \pkg{ggVennDiagram} when installed), or discrepancy bar charts across variables.
 }
+\examples{
+cmp <- compare_df(mtcars, transform(mtcars, mpg = mpg + 1))
+ggplot2::autoplot(cmp, type = "discrepancies")
+}

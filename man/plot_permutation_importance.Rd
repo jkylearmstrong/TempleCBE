@@ -43,6 +43,13 @@ A `ggplot2` object.
 Generates a horizontal bar chart of the top features ranked by permutation importance, or a
 box plot of the dropout loss over the permutations.
 }
+\examples{
+df <- data.frame(
+  variable = c("age", "bmi", "sex"),
+  importance = c(0.08, 0.05, 0.02)
+)
+plot_permutation_importance(df)
+}
 \seealso{
 [summarize_dalex_importance()], [tbl_permutation_importance()]
 }

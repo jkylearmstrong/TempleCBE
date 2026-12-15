@@ -11,6 +11,9 @@
 
 \item{...}{Additional arguments (unused)}
 }
+\value{
+Invisibly returns the input \code{x} object.
+}
 \description{
 Print Method for cbe_cox_check Object
 }

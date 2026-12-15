@@ -43,3 +43,6 @@ A \code{ggplot} object.
 \description{
 Dedicated wrapper for \code{\link{cbe_contingency_plot}} with \code{type = "bar"}.
 }
+\examples{
+cbe_bar_plot(mtcars, "am", "vs")
+}

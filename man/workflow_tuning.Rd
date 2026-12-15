@@ -3,6 +3,10 @@
 \name{workflow_tuning}
 \alias{workflow_tuning}
 \title{Tidymodels Workflow Tuning and Feature Importance Summaries}
+\value{
+None; this topic documents the workflow tuning function family. See
+  the individual functions for return values.
+}
 \description{
 Orchestrates automated hyperparameter tuning across elastic net workflows,
 model explanation extraction, and permutation variable importance summarization.

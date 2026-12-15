@@ -3,6 +3,10 @@
 \name{compute_graph}
 \alias{compute_graph}
 \title{Computational Pipeline Dependency Graphs}
+\value{
+None; this topic documents the compute graph classes and function
+  family. See the individual functions for return values.
+}
 \description{
 S4 classes and helper functions for tracking file-level dependencies in an
 analysis pipeline (raw data, rendering scripts, derived artifacts) and for

@@ -100,6 +100,15 @@ A ggplot2 object.
 \description{
 Generates a publication/deck-ready horizontal forest plot of hazard ratios.
 }
+\examples{
+df <- data.frame(
+  index_label = c("Age (per yr)", "ECOG >= 1"),
+  estimate = c(1.03, 1.45),
+  conf.low = c(1.00, 1.05),
+  conf.high = c(1.06, 2.01)
+)
+plot_cox_forest(df)
+}
 \seealso{
 [plot_cox_forest_multi()]
 }

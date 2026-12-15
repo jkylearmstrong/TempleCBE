@@ -17,3 +17,6 @@ Formatted character string
 \description{
 Format Numbers to Fixed Decimals
 }
+\examples{
+fmt_num(c(1.2345, 10.5), digits = 2)
+}

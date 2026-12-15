@@ -4,6 +4,8 @@
 #' display names, formatting Excel-safe column headers, and copying variable
 #' labels across data frames.
 #'
+#' @return None; this topic documents the label helper function family. See
+#'   the individual functions for return values.
 #' @name label_helpers
 NULL
 

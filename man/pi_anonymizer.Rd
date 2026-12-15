@@ -3,6 +3,10 @@
 \name{pi_anonymizer}
 \alias{pi_anonymizer}
 \title{Investigator Name Pseudonymization Helpers}
+\value{
+None; this topic documents the PI pseudonymization function family.
+  See the individual functions for return values.
+}
 \description{
 Helpers that generate synthetic surnames and pseudonym tokens, and replace
 investigator (PI) names with them in reports and shared output. They accept

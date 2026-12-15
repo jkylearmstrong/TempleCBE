@@ -41,3 +41,9 @@ A `ggplot` object.
 \description{
 Plot a `cbe_nested_survival_run` Object
 }
+\examples{
+\donttest{
+run <- nested_survival_run(survival::lung, time_col = "time", status_col = "status", outer_v = 2)
+plot(run, type = "outer_ibs")
+}
+}

@@ -9,6 +9,14 @@ scale_fill_cbe(...)
 \arguments{
 \item{...}{Arguments passed to \code{ggplot2::scale_fill_manual}}
 }
+\value{
+A `ggplot2` discrete fill scale object.
+}
 \description{
 Discrete Fill Scale for Temple CBE
+}
+\examples{
+ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), fill = factor(cyl))) +
+  ggplot2::geom_bar() +
+  scale_fill_cbe()
 }

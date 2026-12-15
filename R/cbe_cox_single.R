@@ -198,6 +198,7 @@ cox_single <- function(data, outcome = "outcome", feature, conf_level = 0.95, ..
 #'
 #' @param x Object of class \code{cbe_cox}
 #' @param ... Additional arguments (unused)
+#' @return Invisibly returns the input \code{x} object.
 #' @export
 print.cbe_cox <- function(x, ...) {
   cat("=======================================================\n")

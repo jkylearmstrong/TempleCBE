@@ -9,6 +9,8 @@
 #' before evaluating all folds on all grid points. This significantly accelerates hyperparameter
 #' optimization for survival models such as \code{\link{coxnet}} and multi-model workflow sets.
 #'
+#' @return None; this topic documents the racing survival workflow function
+#'   family. See the individual functions for return values.
 #' @name racing_workflows
 NULL
 

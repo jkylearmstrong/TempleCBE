@@ -3,6 +3,10 @@
 \name{composite_index}
 \alias{composite_index}
 \title{Composite Index Construction and Variable Correlation Table}
+\value{
+None; this topic documents the composite index function family. See
+  the individual functions for return values.
+}
 \description{
 Functions for centering variables, calculating standardized or PCA-based
 composite prognostic indices, and generating summary tables of component variable

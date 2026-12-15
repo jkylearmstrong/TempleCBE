@@ -66,3 +66,12 @@ A ggplot2 object.
 Plots mean trajectory over time with standard error bars, stratified by outcome
 or treatment cohort (e.g. Survived vs. Died), supporting arbitrary color scales.
 }
+\examples{
+df <- data.frame(
+  time = rep(1:4, each = 4),
+  group = rep(c("Survived", "Died"), each = 2, times = 4),
+  value = c(1.0, 1.1, 1.2, 1.4, 1.1, 1.0, 1.5, 1.7,
+            1.2, 1.1, 1.8, 2.0, 1.1, 1.2, 2.1, 2.3)
+)
+plot_dynamic_trajectory(df, value_col = "value", time_col = "time", group_col = "group")
+}

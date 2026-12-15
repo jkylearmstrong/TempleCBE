@@ -16,6 +16,8 @@
 #' \code{\link{export_interactive_pipeline}}, \code{\link{export_subgraph}})
 #' needs \pkg{visNetwork} and \pkg{htmlwidgets}.
 #'
+#' @return None; this topic documents the compute graph classes and function
+#'   family. See the individual functions for return values.
 #' @importFrom methods setClass setGeneric setMethod new callNextMethod is .hasSlot initialize show
 #' @name compute_graph
 NULL
@@ -1504,6 +1506,8 @@ refresh_pipeline <- function(x) {
 #' @param node_size Optional numeric vector specifying node dimensions `c(width, height)`.
 #' @param node_sep Minimum space between adjacent nodes in inches (default 0.5).
 #' @param rank_sep Separation between successive ranks in inches (default 0.5).
+#' @return A `DiagrammeR::grViz` htmlwidget, or a character string of DOT graph
+#'   code when `extract_graph_code = TRUE`.
 #' @export
 visualize_pipeline <- function(
   all_objects,
@@ -1778,6 +1782,7 @@ wrap_pipeline_label <- function(label, width) {
 #' @param width_per_node_in Width, in inches, added per node along the
 #'   graph's horizontal extent, before clamping to `min_width_in`/`max_width_in`.
 #' @param dpi Resolution (dots per inch) of the saved PNG.
+#' @return Invisibly returns the output `path`.
 #' @export
 print_pipeline <- function(
   objects,

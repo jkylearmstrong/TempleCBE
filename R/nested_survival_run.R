@@ -819,7 +819,7 @@ nested_survival_run <- function(data,
 #' @rdname templecbe_methods
 #' @export
 print.nested_survival_run <- function(x, ...) {
-  print.cbe_nested_survival_run(x, ...)
+  invisible(print.cbe_nested_survival_run(x, ...))
 }
 
 #' @rdname templecbe_methods
@@ -960,6 +960,11 @@ print.summary.cbe_nested_survival_run <- function(x, ...) {
 #' @param ... Additional arguments passed to [plot_outer_importance()].
 #' @return A `ggplot` object.
 #' @export
+#' @examples
+#' \donttest{
+#' run <- nested_survival_run(survival::lung, time_col = "time", status_col = "status", outer_v = 2)
+#' plot(run, type = "outer_ibs")
+#' }
 plot.cbe_nested_survival_run <- function(x,
                                          type = c("importance", "frequency", "outer_ibs", "tuning", "censoring"),
                                          top_n = NULL,

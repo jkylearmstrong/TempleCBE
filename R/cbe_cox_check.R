@@ -101,6 +101,7 @@ cox_check <- function(fit) {
 #'
 #' @param x Object of class \code{cbe_cox_check}
 #' @param ... Additional arguments (unused)
+#' @return Invisibly returns the input \code{x} object.
 #' @export
 print.cbe_cox_check <- function(x, ...) {
   cat("Proportional Hazards Assumption Check\n")

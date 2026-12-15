@@ -147,15 +147,16 @@ export_to_python <- function(object, path, name = "templecbe_export", eval_time 
     )
   }
 
-  files <- character()
+  file_state <- new.env(parent = emptyenv())
+  file_state$files <- character()
   write_csv <- function(df, file) {
     utils::write.csv(as.data.frame(df), file, row.names = FALSE, na = "")
-    files <<- c(files, normalizePath(file, winslash = "/", mustWork = FALSE))
+    file_state$files <- c(file_state$files, normalizePath(file, winslash = "/", mustWork = FALSE))
     invisible(file)
   }
   write_json <- function(x, file) {
     jsonlite::write_json(x, file, auto_unbox = TRUE, pretty = TRUE, na = "null")
-    files <<- c(files, normalizePath(file, winslash = "/", mustWork = FALSE))
+    file_state$files <- c(file_state$files, normalizePath(file, winslash = "/", mustWork = FALSE))
     invisible(file)
   }
 
@@ -292,12 +293,12 @@ export_to_python <- function(object, path, name = "templecbe_export", eval_time 
   # a file that does not exist.
   has_data <- is.data.frame(object) || is.matrix(object)
   writeLines(.python_loader_text(name, has_data = has_data), loader_file)
-  files <- c(files, normalizePath(loader_file, winslash = "/", mustWork = FALSE))
+  file_state$files <- c(file_state$files, normalizePath(loader_file, winslash = "/", mustWork = FALSE))
 
   if (identical(format, "pickle")) {
     pkl <- paste0(stem, ".pkl")
     reticulate::py_save_object(payload, pkl)
-    files <- c(files, normalizePath(pkl, winslash = "/", mustWork = FALSE))
+    file_state$files <- c(file_state$files, normalizePath(pkl, winslash = "/", mustWork = FALSE))
   }
 
   manifest <- list(
@@ -310,11 +311,11 @@ export_to_python <- function(object, path, name = "templecbe_export", eval_time 
     format = format,
     # the manifest itself is part of the export: list it too, so the
     # manifest's inventory agrees with the returned `files`
-    files = c(basename(files), paste0(name, "_manifest.json"))
+    files = c(basename(file_state$files), paste0(name, "_manifest.json"))
   )
   write_json(manifest, paste0(stem, "_manifest.json"))
 
-  out <- list(path = path, name = name, object_class = object_class, format = format, files = files)
+  out <- list(path = path, name = name, object_class = object_class, format = format, files = file_state$files)
   class(out) <- c("python_export", "list")
   invisible(out)
 }
