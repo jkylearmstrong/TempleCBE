@@ -15,3 +15,6 @@ Formatted string (e.g., "p = 0.034" or "p < 0.001")
 \description{
 Formats p-values with institutional threshold (< 0.001).
 }
+\examples{
+fmt_p(c(0.0002, 0.034, 0.45, NA))
+}

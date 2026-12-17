@@ -322,6 +322,10 @@ plot_rse_by_column <- function(rse_df, metric = c("RSE", "RMSE"), log_scale = FA
 #' @return A ggplot2 object. Variables of `rse_df` that are not columns of `data` are dropped with a
 #'   warning.
 #' @export
+#' @examples
+#' df <- data.frame(x = c(1, NA, 3, 4), y = c(2, 4, NA, 8))
+#' rse <- data.frame(variable = c("x", "y"), method = c("mean", "mean"), rse = c(0.45, 0.30))
+#' plot_rse_vs_missingness(df, rse)
 plot_rse_vs_missingness <- function(data, rse_df) {
   .check_rse_df(rse_df)
   df <- as.data.frame(rse_df)

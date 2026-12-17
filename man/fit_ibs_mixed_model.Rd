@@ -31,3 +31,11 @@ along the alpha spectrum.
 \details{
 This dynamic fitting eliminates hard-coded regression coefficients in reports.
 }
+\examples{
+df <- data.frame(
+  inner_resamples_splits = rep(c("Fold1", "Fold2", "Fold3"), each = 3),
+  alpha = rep(c(0.2, 0.5, 0.8), times = 3),
+  IBS = c(0.18, 0.16, 0.17, 0.20, 0.19, 0.18, 0.17, 0.15, 0.16)
+)
+fit_ibs_mixed_model(df)
+}

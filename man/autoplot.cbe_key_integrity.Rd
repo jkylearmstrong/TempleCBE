@@ -17,3 +17,11 @@ A ggplot2 object.
 \description{
 Autoplot Method for Key Integrity
 }
+\examples{
+db <- list(
+  patients = data.frame(id = 1:3, age = c(40, 50, 60)),
+  labs = data.frame(id = c(1, 2, 2), crp = c(1.2, 3.4, 2.8))
+)
+ki <- check_key_integrity(db, id_col = "id")
+ggplot2::autoplot(ki)
+}

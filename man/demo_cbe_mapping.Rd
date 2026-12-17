@@ -12,3 +12,6 @@ A tibble with sample mapping entries.
 \description{
 Generates a demonstration column mapping table for documentation and testing.
 }
+\examples{
+demo_cbe_mapping()
+}

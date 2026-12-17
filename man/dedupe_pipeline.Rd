@@ -30,3 +30,8 @@ A deduplicated list of pipeline objects.
 Resolves duplicate object names in a pipeline object list resulting from
 merged lists or overlapping definitions.
 }
+\examples{
+a <- FilePath("node1", "a.csv")
+b <- FilePath("node1", "b.csv")
+dedupe_pipeline(list(a, b))
+}

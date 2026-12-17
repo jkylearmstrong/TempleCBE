@@ -68,12 +68,14 @@ fit_lmer_safely <- function(formula, data, warn_on_fallback = TRUE, ...,
   has_lme4 <- requireNamespace("lme4", quietly = TRUE)
   dots <- list(...)
   if ("control" %in% names(dots)) optimizers <- character()
-  messages <- character()
-  note <- function(...) messages <<- c(messages, paste0(...))
+  state <- new.env(parent = emptyenv())
+  state$messages <- character()
+  note <- function(...) state$messages <- c(state$messages, paste0(...))
 
   # one lmer call: the fit (or NULL), whether it warned about convergence, other warnings re-raised
   attempt <- function(f, optimizer) {
-    conv <- FALSE
+    att_state <- new.env(parent = emptyenv())
+    att_state$conv <- FALSE
     args <- c(list(formula = f, data = data), dots)
     if (!identical(optimizer, "default")) args$control <- lme4::lmerControl(optimizer = optimizer)
     fit <- tryCatch(
@@ -81,7 +83,7 @@ fit_lmer_safely <- function(formula, data, warn_on_fallback = TRUE, ...,
         do.call(lme4::lmer, args),
         warning = function(w) {
           if (grepl("converge|Hessian|eigenvalue|unable to evaluate scaled gradient", conditionMessage(w), ignore.case = TRUE)) {
-            conv <<- TRUE
+            att_state$conv <- TRUE
             note("lmer (", optimizer, "): ", conditionMessage(w))
             invokeRestart("muffleWarning")
           }
@@ -95,7 +97,7 @@ fit_lmer_safely <- function(formula, data, warn_on_fallback = TRUE, ...,
         NULL
       }
     )
-    list(fit = fit, conv_warning = conv, optimizer = optimizer)
+    list(fit = fit, conv_warning = att_state$conv, optimizer = optimizer)
   }
 
   # best available fit of one mixed formula: a clean one if any optimizer gives it, else the first
@@ -122,7 +124,7 @@ fit_lmer_safely <- function(formula, data, warn_on_fallback = TRUE, ...,
 
   result <- function(model, method, f, converged, used_fallback, optimizer, is_singular) {
     out <- list(model = model, method = method, is_singular = is_singular, formula = f, converged = converged,
-                used_fallback = used_fallback, optimizer = optimizer, messages = messages)
+                used_fallback = used_fallback, optimizer = optimizer, messages = state$messages)
     class(out) <- c("cbe_lmer_safely", "list")
     out
   }
@@ -141,7 +143,7 @@ fit_lmer_safely <- function(formula, data, warn_on_fallback = TRUE, ...,
       }
       note("lmer: singular fit")
     }
-    why <- if (is_singular) "produced a singular fit" else paste0("failed with: ", utils::tail(messages, 1L))
+    why <- if (is_singular) "produced a singular fit" else paste0("failed with: ", utils::tail(state$messages, 1L))
     if (!is.null(fallback_formula) && has_random(fallback_formula)) {
       b <- fit_mixed(fallback_formula)
       if (!is.null(b) && (!lme4::isSingular(b$fit) || isTRUE(singular_ok))) {

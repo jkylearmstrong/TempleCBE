@@ -261,6 +261,12 @@ tune_impute_workflows <- function(data, target, recipes = NULL, models = NULL, f
 #'   `workflow`, `rmse`, `std_err`, `n_folds`, `null_rmse`, `rse` and `selected`.
 #' @seealso [tune_impute_workflows()], [plot_imputed_vs_observed()]
 #' @export
+#' @examples
+#' \donttest{
+#' df <- data.frame(x = c(1, NA, 3, 4, 5, 6), y = 1:6, z = c(2, 4, 5, 7, 8, 9))
+#' res <- tune_impute_workflows(df, target = "x", v = 2)
+#' plot_tune_grid_rmse(res)
+#' }
 plot_tune_grid_rmse <- function(x) {
   .check_impute_tune(x)
   m <- as.data.frame(x$metrics)

@@ -28,3 +28,11 @@ A tibble of per-alpha IBS statistics. Columns renamed through
 Calculates summary statistics (mean, SD, median, IQR, min, max) of the
 Integrated Brier Score for each evaluated `alpha` value.
 }
+\examples{
+df <- data.frame(
+  inner_resamples_splits = rep(c("Fold1", "Fold2"), each = 2),
+  alpha = c(0.2, 0.8, 0.2, 0.8),
+  IBS = c(0.18, 0.17, 0.20, 0.19)
+)
+tbl_tune_alpha(df)
+}

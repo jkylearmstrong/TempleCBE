@@ -469,6 +469,11 @@ tidy.cbe_loco_mp_coxnet <- tidy.loco_mp_coxnet
 #' @param ... Additional arguments.
 #' @return A ggplot2 plot object.
 #' @exportS3Method ggplot2::autoplot
+#' @examples
+#' \donttest{
+#' res <- loco_importance(survival::lung, formula = survival::Surv(time, status) ~ age + sex, B = 10)
+#' ggplot2::autoplot(res)
+#' }
 autoplot.loco_mp_coxnet <- function(object, ...) {
   rlang::check_installed("ggplot2", reason = "for autoplot.loco_mp_coxnet().")
 

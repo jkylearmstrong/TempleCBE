@@ -57,6 +57,9 @@ graph's horizontal extent, before clamping to `min_width_in`/`max_width_in`.}
 
 \item{dpi}{Resolution (dots per inch) of the saved PNG.}
 }
+\value{
+Invisibly returns the output `path`.
+}
 \description{
 Renders via igraph/ggraph with a layered (Sugiyama) DAG layout and canvas
 sizing adapted to the graph's own node density, rather than the previous

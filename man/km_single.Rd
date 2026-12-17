@@ -40,6 +40,10 @@ Pairs a univariable [cox_single()] Cox proportional hazards fit with the
 matching Kaplan-Meier stratified survival curve for the same predictor, so both
 are produced from a single call without refitting the Cox model twice.
 }
+\examples{
+df <- transform(survival::lung, outcome = survival::Surv(time, status))
+km_single(df, feature = "age")
+}
 \seealso{
 [cox_single()], [plot_cox_survival()]
 }

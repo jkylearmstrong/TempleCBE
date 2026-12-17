@@ -18,3 +18,9 @@ A ggplot2 object.
 Visualizes comparative predictive performance across paradigms,
 plotting the distribution of Integrated Brier Scores and Concordance.
 }
+\examples{
+\donttest{
+cv_res <- cv_joint_model(survival::lung, formula = survival::Surv(time, status) ~ age + sex, v = 2)
+ggplot2::autoplot(cv_res)
+}
+}

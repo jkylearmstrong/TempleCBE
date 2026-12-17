@@ -32,3 +32,7 @@ A new \code{\linkS4class{FilePath}} object.
 \description{
 User-friendly constructor function for instantiating a \code{\linkS4class{FilePath}} object.
 }
+\examples{
+raw <- FilePath("raw_csv", "data/raw.csv", stage = "ingest")
+raw
+}

@@ -3,6 +3,8 @@
 #' Orchestrates automated hyperparameter tuning across elastic net workflows,
 #' model explanation extraction, and permutation variable importance summarization.
 #'
+#' @return None; this topic documents the workflow tuning function family. See
+#'   the individual functions for return values.
 #' @name workflow_tuning
 NULL
 
@@ -204,6 +206,12 @@ summarize_dalex_importance <- function(explainer, data = NULL, y = NULL, B = 10,
 #' @return A `ggplot2` object.
 #' @seealso [summarize_dalex_importance()], [tbl_permutation_importance()]
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   variable = c("age", "bmi", "sex"),
+#'   importance = c(0.08, 0.05, 0.02)
+#' )
+#' plot_permutation_importance(df)
 plot_permutation_importance <- function(data,
                                         top_n = 20,
                                         fill_color = "#A41E35",

@@ -16,6 +16,8 @@
 #' \code{\link{export_interactive_pipeline}}, \code{\link{export_subgraph}})
 #' needs \pkg{visNetwork} and \pkg{htmlwidgets}.
 #'
+#' @return None; this topic documents the compute graph classes and function
+#'   family. See the individual functions for return values.
 #' @importFrom methods setClass setGeneric setMethod new callNextMethod is .hasSlot initialize show
 #' @name compute_graph
 NULL
@@ -82,6 +84,8 @@ NULL
 #'   `"current_env"` attribute (the package layer the returned value
 #'   represents). A call with no arguments returns the current configuration.
 #' @export
+#' @examples
+#' pipeline_config()
 pipeline_config <- function(
   study_name = NULL,
   stage_labels = NULL,
@@ -402,6 +406,9 @@ setValidity("FilePath", function(object) {
 #' @param description Character. Brief description of the file.
 #' @return A new \code{\linkS4class{FilePath}} object.
 #' @export
+#' @examples
+#' raw <- FilePath("raw_csv", "data/raw.csv", stage = "ingest")
+#' raw
 FilePath <- function(name,
                      path,
                      renders = FALSE,
@@ -484,6 +491,10 @@ setValidity("FileUses", function(object) {
 #' @param description Character. Brief description of the file.
 #' @return A new \code{\linkS4class{FileUses}} object.
 #' @export
+#' @examples
+#' raw <- FilePath("raw_csv", "data/raw.csv")
+#' prep <- FileUses("prep_r", "R/prep.R", dependencies = list(raw))
+#' prep
 FileUses <- function(name,
                      path,
                      dependencies = list(),
@@ -572,6 +583,11 @@ setValidity("FileOutputs", function(object) {
 #' @param description Character. Brief description of the file.
 #' @return A new \code{\linkS4class{FileOutputs}} object.
 #' @export
+#' @examples
+#' raw <- FilePath("raw_csv", "data/raw.csv")
+#' out_rds <- FilePath("clean_rds", "data/clean.rds")
+#' mod <- FileOutputs("clean_qmd", "clean.qmd", dependencies = list(raw), output = list(out_rds))
+#' mod
 FileOutputs <- function(name,
                         path,
                         dependencies = list(),
@@ -1006,6 +1022,11 @@ record_pipeline_hashes <- function(all_objects, hash_file = NULL) {
 #' @param hash_store Internal pre-loaded hash store list.
 #' @return Logical `TRUE` if stale, `FALSE` otherwise.
 #' @export
+#' @examples
+#' src_path <- tempfile(fileext = ".R"); writeLines("x <- 1", src_path)
+#' src <- FilePath("src", src_path)
+#' out <- FilePath("out", tempfile(fileext = ".rds"))
+#' is_stale(out, src)
 is_stale <- function(output_file,
                      producer_script,
                      all_objects = NULL,
@@ -1389,6 +1410,10 @@ is_stale <- function(output_file,
 #' @param verbose Logical. When \code{TRUE}, messages the names and resolution of deduplicated objects.
 #' @return A deduplicated list of pipeline objects.
 #' @export
+#' @examples
+#' a <- FilePath("node1", "a.csv")
+#' b <- FilePath("node1", "b.csv")
+#' dedupe_pipeline(list(a, b))
 dedupe_pipeline <- function(all_objects,
                             strategy = c("keep_first", "prefer_outputs", "keep_last", "rename"),
                             verbose = FALSE) {
@@ -1504,6 +1529,8 @@ refresh_pipeline <- function(x) {
 #' @param node_size Optional numeric vector specifying node dimensions `c(width, height)`.
 #' @param node_sep Minimum space between adjacent nodes in inches (default 0.5).
 #' @param rank_sep Separation between successive ranks in inches (default 0.5).
+#' @return A `DiagrammeR::grViz` htmlwidget, or a character string of DOT graph
+#'   code when `extract_graph_code = TRUE`.
 #' @export
 visualize_pipeline <- function(
   all_objects,
@@ -1778,6 +1805,7 @@ wrap_pipeline_label <- function(label, width) {
 #' @param width_per_node_in Width, in inches, added per node along the
 #'   graph's horizontal extent, before clamping to `min_width_in`/`max_width_in`.
 #' @param dpi Resolution (dots per inch) of the saved PNG.
+#' @return Invisibly returns the output `path`.
 #' @export
 print_pipeline <- function(
   objects,
@@ -2924,6 +2952,9 @@ get_render_plan <- function(all_objects,
 #' @param obj A FileOutputs object.
 #' @return Logical.
 #' @export
+#' @examples
+#' mod <- FileOutputs("m", "m.qmd", output = list(FilePath("out", "res.rds")))
+#' produces_data(mod)
 produces_data <- function(obj) {
   if (!is(obj, "FileOutputs")) {
     return(FALSE)
@@ -3041,6 +3072,10 @@ setMethod(
 #' @param ... Additional arguments passed to tidygraph::as_tbl_graph.
 #' @return A tbl_graph object.
 #' @export
+#' @examples
+#' raw <- FilePath("raw", "raw.csv")
+#' mod <- FileOutputs("mod", "mod.qmd", dependencies = list(raw), output = list(FilePath("out", "o.rds")))
+#' as_pipeline_graph(list(raw, mod))
 as_pipeline_graph <- function(x, ...) {
   if (inherits(x, "tbl_graph")) return(x)
   g <- if (inherits(x, "igraph")) x else as_igraph(x)
@@ -3075,6 +3110,10 @@ as_tbl_graph.list <- function(x, ...) {
 #' @param object A tbl_graph, igraph, or list of FilePath objects.
 #' @return Invisibly returns a tibble of the stage breakdown.
 #' @export
+#' @examples
+#' raw <- FilePath("raw", "raw.csv", stage = "ingest")
+#' mod <- FileOutputs("mod", "mod.qmd", dependencies = list(raw), stage = "model")
+#' pipeline_summary(list(raw, mod))
 pipeline_summary <- function(object) {
   tg <- if (inherits(object, "tbl_graph")) {
     object

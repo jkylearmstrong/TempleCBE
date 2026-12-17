@@ -20,6 +20,9 @@
 #'   \code{significance = TRUE}) \code{sig}.
 #' @seealso [cox_single()], [cox_multi()]
 #' @export
+#' @examples
+#' fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+#' cbe_cox_table(fit)
 cbe_cox_table <- function(x,
                           sort = c("none", "magnitude", "pvalue"),
                           significance = FALSE,

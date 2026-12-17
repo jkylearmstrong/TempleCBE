@@ -49,3 +49,11 @@ A `ggplot2` object.
 Generates a tile heatmap displaying ranks of features or candidate models across
 cross-validation resamples, metrics, or methods. Replaces inline copies across reports.
 }
+\examples{
+df <- data.frame(
+  feature = rep(c("age", "bmi", "crp"), times = 2),
+  fold = rep(c("Fold1", "Fold2"), each = 3),
+  rank = c(1, 2, 3, 2, 1, 3)
+)
+plot_rank_heatmap(df, item_col = "feature", group_col = "fold", rank_col = "rank")
+}

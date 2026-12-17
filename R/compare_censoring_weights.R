@@ -699,6 +699,13 @@ summarize_outer_importance <- function(x,
 #' @return A `ggplot` object.
 #' @seealso [summarize_outer_importance()], [tidy_outer_coefficients()], [score_outer()]
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   term = rep(c("age", "sex"), each = 3),
+#'   estimate = c(0.04, 0.05, 0.03, -0.30, 0.00, -0.25),
+#'   fold = rep(c("Fold1", "Fold2", "Fold3"), times = 2)
+#' )
+#' plot_outer_importance(df)
 plot_outer_importance <- function(x,
                                   top_n = NULL,
                                   nonzero_only = FALSE,

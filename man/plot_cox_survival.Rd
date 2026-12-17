@@ -44,3 +44,7 @@ A ggplot2 object.
 Generates stratified predicted survival curves from a Cox model. For continuous predictors,
 values are automatically binned into quantile strata (e.g. quartiles).
 }
+\examples{
+fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+plot_cox_survival(fit, survival::lung, feature = "age")
+}

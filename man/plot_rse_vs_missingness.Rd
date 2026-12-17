@@ -20,3 +20,8 @@ A ggplot2 object. Variables of `rse_df` that are not columns of `data` are dropp
 Scatter of each method's relative squared error against how much of the variable is missing,
 to see whether imputation gets worse as missingness grows.
 }
+\examples{
+df <- data.frame(x = c(1, NA, 3, 4), y = c(2, 4, NA, 8))
+rse <- data.frame(variable = c("x", "y"), method = c("mean", "mean"), rse = c(0.45, 0.30))
+plot_rse_vs_missingness(df, rse)
+}

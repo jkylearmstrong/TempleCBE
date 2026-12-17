@@ -39,6 +39,14 @@ Visualizes predictor coefficient distributions and selection frequencies
 across outer resampling folds. Accepts output from [tidy_outer_coefficients()],
 [score_outer()], or [summarize_outer_importance()].
 }
+\examples{
+df <- data.frame(
+  term = rep(c("age", "sex"), each = 3),
+  estimate = c(0.04, 0.05, 0.03, -0.30, 0.00, -0.25),
+  fold = rep(c("Fold1", "Fold2", "Fold3"), times = 2)
+)
+plot_outer_importance(df)
+}
 \seealso{
 [summarize_outer_importance()], [tidy_outer_coefficients()], [score_outer()]
 }

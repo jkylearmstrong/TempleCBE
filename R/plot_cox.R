@@ -56,6 +56,14 @@ NULL
 #' @return A ggplot2 object.
 #' @seealso [plot_cox_forest_multi()]
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   index_label = c("Age (per yr)", "ECOG >= 1"),
+#'   estimate = c(1.03, 1.45),
+#'   conf.low = c(1.00, 1.05),
+#'   conf.high = c(1.06, 2.01)
+#' )
+#' plot_cox_forest(df)
 plot_cox_forest <- function(data,
                             label_col = "index_label",
                             hr_col = "estimate",
@@ -162,22 +170,18 @@ resolve_forest_display <- function(scale, scale_missing, exponentiate, log_scale
 #' parent variable.
 #'
 #' @param x A \code{cbe_cox_multi} object from [cox_multi()].
-#' @param color Primary color for points and error bars (default: Temple Cherry \code{"#A41E35"}).
-#' @param scale One of \code{"hr"} (default) or \code{"log_hr"}. See [plot_cox_forest()].
-#' @param color_by One of \code{"none"} (default) or \code{"significance"}. See [plot_cox_forest()].
+#' @inheritParams plot_cox_forest
 #' @param order_by One of \code{"none"} (default), \code{"magnitude"}, or \code{"pvalue"}, applied
 #'   within each variable's block. See [plot_cox_forest()].
-#' @param x_limits Optional 2-element numeric vector for x-axis limits.
-#' @param x_breaks Optional numeric vector of axis break points.
-#' @param title Optional plot title.
-#' @param caption Optional plot caption.
-#' @param base_size Base font size (default: 13).
-#' @param label_map Optional label mapping (see [cbe_labels()]).
-#' @param style Optional label style (`"short"` or `"full"`).
-#' @param exponentiate,log_scale,sig_level See [plot_cox_forest()].
 #' @return A ggplot2 object.
 #' @seealso [cox_multi()], [plot_cox_forest()]
 #' @export
+#' @examples
+#' fit <- cox_multi(
+#'   survival::lung,
+#'   formula = survival::Surv(time, status) ~ age + sex
+#' )
+#' plot_cox_forest_multi(fit)
 plot_cox_forest_multi <- function(x,
                                   color = "#A41E35",
                                   scale = c("hr", "log_hr"),
@@ -365,6 +369,9 @@ forest_plot_engine <- function(df,
 #' @param base_size Base font size (default: 12).
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+#' plot_cox_survival(fit, survival::lung, feature = "age")
 plot_cox_survival <- function(fit,
                               data,
                               feature = NULL,
@@ -516,6 +523,10 @@ plot_cox_survival <- function(fit,
 #' @param base_size Base font size (default: 12).
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' lung2 <- transform(survival::lung, status = status - 1)
+#' fit <- survival::coxph(survival::Surv(time, status) ~ age, data = lung2)
+#' plot_cox_marginal(fit, lung2, feature = "age")
 plot_cox_marginal <- function(fit,
                               data,
                               feature = NULL,

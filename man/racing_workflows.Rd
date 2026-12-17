@@ -3,6 +3,10 @@
 \name{racing_workflows}
 \alias{racing_workflows}
 \title{Racing Methods and Controls for Survival Workflows}
+\value{
+None; this topic documents the racing survival workflow function
+  family. See the individual functions for return values.
+}
 \description{
 Provides an interface to \pkg{finetune} racing methods (\code{\link[finetune]{tune_race_anova}},
 \code{\link[finetune]{tune_race_win_loss}}, and \code{\link[finetune]{control_race}}) tailored

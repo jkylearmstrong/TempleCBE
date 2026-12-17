@@ -90,9 +90,10 @@ reconcile_column_dictionary <- function(data,
   src_lower <- tolower(src)
   src_clean <- clean1(src)
 
-  conflicts <- list()
+  conflict_state <- new.env(parent = emptyenv())
+  conflict_state$conflicts <- list()
   add_conflict <- function(type, raw = NA_character_, source = NA_character_, target = NA_character_, detail = "") {
-    conflicts[[length(conflicts) + 1L]] <<- tibble::tibble(
+    conflict_state$conflicts[[length(conflict_state$conflicts) + 1L]] <- tibble::tibble(
       type = type, raw_name = raw, source_name = source, target_name = target, detail = detail
     )
   }
@@ -184,10 +185,10 @@ reconcile_column_dictionary <- function(data,
 
   conflicted_sources <- unique(c(
     bad_src,
-    unlist(lapply(conflicts, function(x) if (x$type %in% c("shared_source", "shared_target", "target_in_data", "ambiguous_column")) strsplit(x$source_name, " | ", fixed = TRUE)[[1L]] else NULL))
+    unlist(lapply(conflict_state$conflicts, function(x) if (x$type %in% c("shared_source", "shared_target", "target_in_data", "ambiguous_column")) strsplit(x$source_name, " | ", fixed = TRUE)[[1L]] else NULL))
   ))
-  conflict_df <- if (length(conflicts)) {
-    dplyr::bind_rows(conflicts)
+  conflict_df <- if (length(conflict_state$conflicts)) {
+    dplyr::bind_rows(conflict_state$conflicts)
   } else {
     tibble::tibble(type = character(), raw_name = character(), source_name = character(),
                    target_name = character(), detail = character())

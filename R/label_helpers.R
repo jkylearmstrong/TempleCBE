@@ -4,6 +4,8 @@
 #' display names, formatting Excel-safe column headers, and copying variable
 #' labels across data frames.
 #'
+#' @return None; this topic documents the label helper function family. See
+#'   the individual functions for return values.
 #' @name label_helpers
 NULL
 
@@ -331,6 +333,8 @@ cbe_labels <- function(map = NULL,
 #'   object when `format = "gt"`.
 #' @seealso [cbe_labels()]
 #' @export
+#' @examples
+#' tbl_label_map(c(age = "Age (years)", bmi = "Body Mass Index"))
 tbl_label_map <- function(label_map = NULL,
                           terms = NULL,
                           format = c("tibble", "gt")) {

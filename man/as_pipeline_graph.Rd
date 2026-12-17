@@ -18,3 +18,8 @@ A tbl_graph object.
 Enables native dplyr verbs (activate, filter, mutate, group_by, summarise)
 on computational graphs.
 }
+\examples{
+raw <- FilePath("raw", "raw.csv")
+mod <- FileOutputs("mod", "mod.qmd", dependencies = list(raw), output = list(FilePath("out", "o.rds")))
+as_pipeline_graph(list(raw, mod))
+}

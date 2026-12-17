@@ -11,6 +11,13 @@
 
 \item{...}{Additional arguments (unused)}
 }
+\value{
+Invisibly returns the input \code{x} object.
+}
 \description{
 Print Method for cbe_cox_check Object
+}
+\examples{
+fit <- survival::coxph(survival::Surv(time, status) ~ age, data = survival::lung)
+print(cox_check(fit))
 }

@@ -3,6 +3,10 @@
 \name{imputation_diagnostics}
 \alias{imputation_diagnostics}
 \title{Imputation Quality Auditing and Method Comparison Toolkit}
+\value{
+None; this topic documents the imputation diagnostics function family.
+  See the individual functions for return values.
+}
 \description{
 Tools for evaluating imputation quality by comparing original vs. imputed
 distributions (ECDF, Kolmogorov-Smirnov tests, ridgeline density plots) and

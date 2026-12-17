@@ -17,3 +17,7 @@ Character string (e.g., "A, B, and C")
 \description{
 Combine Character Vector into Natural-Language Words
 }
+\examples{
+words(c("A", "B", "C"))
+words(character())
+}

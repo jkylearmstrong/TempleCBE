@@ -11,6 +11,13 @@
 
 \item{...}{Additional arguments (unused)}
 }
+\value{
+Invisibly returns the input \code{x} object.
+}
 \description{
 Print Method for cbe_cox Object
+}
+\examples{
+df <- transform(survival::lung, outcome = survival::Surv(time, status))
+print(cox_single(df, feature = "age"))
 }

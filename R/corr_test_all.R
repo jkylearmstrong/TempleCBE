@@ -215,6 +215,8 @@ correlated_pairs_table <- function(data,
 #' @return A `ggplot2` object.
 #' @seealso [correlated_pairs_table()], [plot_rank_heatmap()]
 #' @export
+#' @examples
+#' plot_corr_scatter(mtcars, x = "wt", y = "mpg")
 plot_corr_scatter <- function(data,
                               x,
                               y,
@@ -283,6 +285,13 @@ plot_corr_scatter <- function(data,
 #'   `fill_col`.
 #' @return A `ggplot2` object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   feature = rep(c("age", "bmi", "crp"), times = 2),
+#'   fold = rep(c("Fold1", "Fold2"), each = 3),
+#'   rank = c(1, 2, 3, 2, 1, 3)
+#' )
+#' plot_rank_heatmap(df, item_col = "feature", group_col = "fold", rank_col = "rank")
 plot_rank_heatmap <- function(data,
                               item_col,
                               group_col,

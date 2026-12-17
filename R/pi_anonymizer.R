@@ -39,6 +39,8 @@
 #'
 #' @seealso \code{\link{anonymize_pi}}, \code{\link{generate_pseudonym_token}},
 #'   \code{\link{generate_pi_names}}, \code{\link{generate_last_names}}
+#' @return None; this topic documents the PI pseudonymization function family.
+#'   See the individual functions for return values.
 #' @name pi_anonymizer
 NULL
 

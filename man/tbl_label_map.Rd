@@ -27,6 +27,9 @@ Produces a summary table listing raw variable names (`term`), short figure
 labels (`short`), and full descriptive names (`full`) for inclusion in a
 report legend or appendix.
 }
+\examples{
+tbl_label_map(c(age = "Age (years)", bmi = "Body Mass Index"))
+}
 \seealso{
 [cbe_labels()]
 }

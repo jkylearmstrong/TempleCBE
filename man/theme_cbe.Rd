@@ -20,3 +20,8 @@ styling for Temple University Center for Biostatistics & Epidemiology.
 
 A minimal, publication-ready ggplot2 theme with clean gridlines and bold strip text.
 }
+\examples{
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() +
+  theme_cbe()
+}

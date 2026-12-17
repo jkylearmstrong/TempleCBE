@@ -2059,8 +2059,9 @@ tune_alpha_by_split <- function(object,
         call_args$formula <- f
       }
 
-      fit_warns <- character()
-      fit_err <- NULL
+      fit_state <- new.env(parent = emptyenv())
+      fit_state$fit_warns <- character()
+      fit_state$fit_err <- NULL
       t_fit_start <- proc.time()["elapsed"]
       res <- tryCatch(
         withCallingHandlers(
@@ -2068,7 +2069,7 @@ tune_alpha_by_split <- function(object,
           warning = function(w) {
             msg <- conditionMessage(w)
             if (grepl("glmnet_IBS\\(\\) could not fit", msg)) {
-              fit_warns <<- c(fit_warns, msg)
+              fit_state$fit_warns <- c(fit_state$fit_warns, msg)
               invokeRestart("muffleWarning")
             }
           },
@@ -2079,7 +2080,7 @@ tune_alpha_by_split <- function(object,
           }
         ),
         error = function(e) {
-          fit_err <<- conditionMessage(e)
+          fit_state$fit_err <- conditionMessage(e)
           NULL
         }
       )
@@ -2088,12 +2089,12 @@ tune_alpha_by_split <- function(object,
         res$formula <- f
       }
 
-      err_reason <- fit_err
+      err_reason <- fit_state$fit_err
       if (is.null(err_reason) && !is.null(res)) {
         err_reason <- attr(res, "failure_reason", exact = TRUE)
       }
-      if (is.null(err_reason) && length(fit_warns) > 0L) {
-        err_reason <- fit_warns[1]
+      if (is.null(err_reason) && length(fit_state$fit_warns) > 0L) {
+        err_reason <- fit_state$fit_warns[1]
       }
 
       is_ok <- tune_task_ok(res)
@@ -2913,13 +2914,14 @@ estimate_runtime <- function(fn,
   }
 
   sample_ok <- logical(length(sample_calls))
-  sample_times <- vapply(seq_along(sample_calls), function(i) {
+  sample_times <- numeric(length(sample_calls))
+  for (i in seq_along(sample_calls)) {
     sc <- sample_calls[[i]]
     t0 <- proc.time()[["elapsed"]]
     ok <- suppressWarnings(tryCatch({ do.call(sc$fn, sc$args); TRUE }, error = function(e) FALSE))
-    sample_ok[i] <<- isTRUE(ok)
-    max(0, proc.time()[["elapsed"]] - t0)
-  }, numeric(1))
+    sample_ok[i] <- isTRUE(ok)
+    sample_times[i] <- max(0, proc.time()[["elapsed"]] - t0)
+  }
   # A fit that errors instantly used to be timed at ~0 s and averaged in,
   # dragging the projection down. Failed samples are dropped (and counted),
   # not timed.

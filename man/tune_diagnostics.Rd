@@ -3,6 +3,10 @@
 \name{tune_diagnostics}
 \alias{tune_diagnostics}
 \title{Tuning Diagnostics and Visualization Family}
+\value{
+None; this topic documents the tuning diagnostics function family.
+  See the individual functions for return values.
+}
 \description{
 A comprehensive family of diagnostic plots, summary tables, and mixed-effects
 models for evaluating hyperparameter tuning results from [tune_alpha_by_split()]

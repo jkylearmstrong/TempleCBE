@@ -21,3 +21,6 @@ Formatted string (e.g., "HR 1.25 (95\% CI 1.05--1.48)")
 \description{
 Format Hazard Ratio and Confidence Interval
 }
+\examples{
+fmt_hr(1.25, 1.05, 1.48)
+}

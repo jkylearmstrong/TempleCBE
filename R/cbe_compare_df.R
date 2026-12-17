@@ -479,6 +479,9 @@ tidy.cbe_compare_df <- function(x, ...) {
 #' @param ... Additional arguments passed to methods or \pkg{ggVennDiagram}.
 #' @return A \code{\link[ggplot2]{ggplot}} object.
 #' @exportS3Method ggplot2::autoplot
+#' @examples
+#' cmp <- compare_df(mtcars, transform(mtcars, mpg = mpg + 1))
+#' ggplot2::autoplot(cmp, type = "discrepancies")
 autoplot.cbe_compare_df <- function(object, type = c("observations", "variables", "discrepancies"), ...) {
   type <- match.arg(type)
 

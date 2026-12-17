@@ -11,6 +11,13 @@
 
 \item{...}{Additional arguments (unused)}
 }
+\value{
+Invisibly returns the input \code{x} object.
+}
 \description{
 Print Method for cbe_cox_multi Object
+}
+\examples{
+fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+print(fit)
 }

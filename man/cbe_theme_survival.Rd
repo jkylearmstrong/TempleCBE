@@ -20,6 +20,11 @@ A variant of \code{theme_cbe()} tuned for Cox model and Kaplan-Meier plots
 single consistent look across \code{plot_cox_forest()}, \code{plot_cox_forest_multi()},
 \code{plot_cox_survival()}, and \code{plot_cox_marginal()}.
 }
+\examples{
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() +
+  cbe_theme_survival()
+}
 \seealso{
 [theme_cbe()], [theme_cbe_deck()]
 }

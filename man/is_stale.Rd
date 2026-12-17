@@ -50,3 +50,9 @@ When `stale_by = "hash"`, file modification timestamps are ignored and
 staleness is determined by comparing SHA-256 content hashes of the output,
 producer script, and all declared inputs against `pipeline_hashes.json`.
 }
+\examples{
+src_path <- tempfile(fileext = ".R"); writeLines("x <- 1", src_path)
+src <- FilePath("src", src_path)
+out <- FilePath("out", tempfile(fileext = ".rds"))
+is_stale(out, src)
+}

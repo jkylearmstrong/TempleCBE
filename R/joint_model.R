@@ -638,6 +638,7 @@ predict.joint_model <- function(object, new_data = NULL, eval_time = NULL, type 
 #' Print Method for Joint Models
 #' @param x A \code{joint_model} object.
 #' @param ... Additional arguments.
+#' @return Invisibly returns the input \code{x} object.
 #' @export
 print.joint_model <- function(x, ...) {
   cat("=== TempleCBE Joint Survival-Status-Time Model ===\n")
@@ -1347,6 +1348,11 @@ score_surv_matrix_ibs <- function(surv_matrix, eval_time, surv_truth, cens_km, t
 #' @param ... Additional arguments.
 #' @return A ggplot2 object.
 #' @exportS3Method ggplot2::autoplot
+#' @examples
+#' \donttest{
+#' cv_res <- cv_joint_model(survival::lung, formula = survival::Surv(time, status) ~ age + sex, v = 2)
+#' ggplot2::autoplot(cv_res)
+#' }
 autoplot.cv_joint_model <- function(object, ...) {
   rlang::check_installed("ggplot2", reason = "for autoplot.cv_joint_model.")
 

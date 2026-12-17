@@ -1,3 +1,14 @@
+# TempleCBE 0.16.0
+
+## Documentation & code quality (`pkgcheck` / `goodpractice` fixes)
+
+* Added `@return` / `\value` documentation to all 18 previously undocumented Rd topics (`composite_index`, `compute_graph`, `imputation_diagnostics`, `km_cutpoints`, `label_helpers`, `pi_anonymizer`, `print.cbe_cox`, `print.cbe_cox_check`, `print.cbe_cox_multi`, `print.cbe_km`, `print.joint_model`, `print_pipeline`, `racing_workflows`, `scale_color_cbe`, `scale_fill_cbe`, `tune_diagnostics`, `visualize_pipeline`, `workflow_tuning`) as well as `cbe_palette`.
+* Added runnable `@examples` (and `\donttest{}` for heavy modeling plots) across 42 plot, theme, scale, and formatter topics (`theme_cbe*`, `scale_*_cbe`, `fmt_*`, `words`, `cbe_*_plot`, `plot_*`, and `autoplot.*`).
+* Aligned duplicated `@param` documentation with `@inheritParams` across the checkpointing (`tune_best_glmnet_workflow()`) and tuning diagnostics (`plot_tune_ibs_by_resample()`) families.
+* Replaced all global superassignment (`<<-`) usages in `R/` with local environments or explicit loop accumulators.
+* Wrapped `print.nested_survival_run()`'s delegated return in `invisible()` so the `print` method explicitly returns `invisible(x)` for static analysis.
+* Single-quoted `'tidymodels'` and `'reticulate'` in `DESCRIPTION`.
+
 # TempleCBE 0.15.0
 
 ## New features

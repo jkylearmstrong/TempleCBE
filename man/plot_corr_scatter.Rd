@@ -46,6 +46,9 @@ Visualizes the relationship between two continuous variables with a linear regre
 confidence interval band, and subtitle/caption reporting Pearson or Spearman correlation
 coefficient (r) and p-value. Replaces inline copies across reports.
 }
+\examples{
+plot_corr_scatter(mtcars, x = "wt", y = "mpg")
+}
 \seealso{
 [correlated_pairs_table()], [plot_rank_heatmap()]
 }

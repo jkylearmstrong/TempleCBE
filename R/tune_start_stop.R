@@ -366,14 +366,15 @@ tune_start_stop_impl <- function(object, resamples, subject_id, grid, metrics, e
   score_split <- function(split, id, active = rep(TRUE, nrow(grid))) {
     analysis <- rsample::analysis(split)
     assessment <- rsample::assessment(split)
-    notes <- character()
+    note_state <- new.env(parent = emptyenv())
+    note_state$notes <- character()
     out <- lapply(unique(grid$.fit_group[active]), function(g) {
       rows <- which(grid$.fit_group == g & active)
       first <- grid[rows[1], param_names, drop = FALSE]
       wf <- if (length(param_names)) tune::finalize_workflow(object, first) else object
       fit <- tryCatch(with_quiet_cox_ties(generics::fit(wf, analysis)), error = function(e) e)
       if (inherits(fit, "error")) {
-        notes <<- c(notes, paste0("fit failed for ", grid$.config[rows[1]], ": ", conditionMessage(fit)))
+        note_state$notes <- c(note_state$notes, paste0("fit failed for ", grid$.config[rows[1]], ": ", conditionMessage(fit)))
         return(NULL)
       }
       blueprint <- workflows::extract_mold(fit)$blueprint
@@ -396,7 +397,7 @@ tune_start_stop_impl <- function(object, resamples, subject_id, grid, metrics, e
       sid_test <- assessment[[subject_id]]
       bad <- unique(sid_test[!stats::complete.cases(lp_test)])
       if (length(bad)) {
-        notes <<- c(notes, paste0(length(bad), " assessment subject(s) with missing predictors were left out."))
+        note_state$notes <- c(note_state$notes, paste0(length(bad), " assessment subject(s) with missing predictors were left out."))
         keep <- !sid_test %in% bad
         lp_test <- lp_test[keep, , drop = FALSE]
         y_test <- y_test[keep]
@@ -428,7 +429,7 @@ tune_start_stop_impl <- function(object, resamples, subject_id, grid, metrics, e
     list(
       metrics = purrr::list_rbind(lapply(out, `[[`, "metrics")),
       preds = purrr::list_rbind(lapply(out, `[[`, "preds")),
-      notes = notes,
+      notes = note_state$notes,
       outcome = if (length(out)) out[[1]]$outcome else character()
     )
   }

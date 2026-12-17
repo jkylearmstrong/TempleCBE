@@ -35,3 +35,8 @@ A new \code{\linkS4class{FileUses}} object.
 \description{
 User-friendly constructor function for instantiating a \code{\linkS4class{FileUses}} object.
 }
+\examples{
+raw <- FilePath("raw_csv", "data/raw.csv")
+prep <- FileUses("prep_r", "R/prep.R", dependencies = list(raw))
+prep
+}

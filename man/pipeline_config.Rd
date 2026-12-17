@@ -81,3 +81,6 @@ yourself, in `.Rprofile` for example, to supply a default). This mirrors
 `cbe_labels()`, which likewise keeps its map in the package and only
 reads the `templecbe.label_map` option.
 }
+\examples{
+pipeline_config()
+}

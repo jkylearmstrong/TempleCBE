@@ -35,6 +35,9 @@ NULL
 #'   }
 #' @seealso [cox_single()], [cox_check()], [cbe_cox_table()], [plot_cox_forest_multi()]
 #' @export
+#' @examples
+#' fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+#' fit
 cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL, conf_level = 0.95, ...) {
   if (!is.numeric(conf_level) || length(conf_level) != 1L || is.na(conf_level) || conf_level <= 0 || conf_level >= 1) {
     stop("`conf_level` must be a single number between 0 and 1.", call. = FALSE)
@@ -76,12 +79,13 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
   # coxph() flags an exhausted iteration budget with a warning (which is passed
   # on to the caller); that is the reliable signal, because the budget is
   # whatever `control = coxph.control(iter.max = )` asked for, not the default.
-  hit_iter_limit <- FALSE
+  state <- new.env(parent = emptyenv())
+  state$hit_iter_limit <- FALSE
   fit <- withCallingHandlers(
     eval(cph_call, environment(), parent.frame()),
     warning = function(w) {
       if (grepl("Ran out of iterations", conditionMessage(w), fixed = TRUE)) {
-        hit_iter_limit <<- TRUE
+        state$hit_iter_limit <- TRUE
       }
     }
   )
@@ -168,7 +172,7 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
     dplyr::mutate(Value = round(Value, 3))
 
   n_iter <- fit$iter
-  converged <- if (is.null(n_iter)) NA else !hit_iter_limit
+  converged <- if (is.null(n_iter)) NA else !state$hit_iter_limit
 
   structure(
     list(
@@ -189,8 +193,12 @@ cox_multi <- function(data, formula = NULL, outcome = "outcome", features = NULL
 #' Print Method for cbe_cox_multi Object
 #'
 #' @param x Object of class \code{cbe_cox_multi}
-#' @param ... Additional arguments (unused)
+#' @inheritParams print.cbe_cox
+#' @return Invisibly returns the input \code{x} object.
 #' @export
+#' @examples
+#' fit <- cox_multi(survival::lung, formula = survival::Surv(time, status) ~ age + sex)
+#' print(fit)
 print.cbe_cox_multi <- function(x, ...) {
   cat("=======================================================\n")
   cat(sprintf("Multivariable Cox PH Model: %s\n", paste(x$features, collapse = ", ")))

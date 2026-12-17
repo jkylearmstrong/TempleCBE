@@ -17,3 +17,6 @@ Formatted character string with '\%'
 \description{
 Format a Percentage
 }
+\examples{
+fmt_pct(c(0.123, 0.5, 0.995))
+}

@@ -271,7 +271,8 @@ coxnet_formula_blueprint <- function() {
 # too, which `terms(formula, specials = )` misses.
 check_formula_specials <- function(formula) {
   unsupported <- c("strata", "offset")
-  found <- character()
+  state <- new.env(parent = emptyenv())
+  state$found <- character()
   walk <- function(expr) {
     if (!is.call(expr)) return(invisible())
     head <- expr[[1]]
@@ -280,17 +281,17 @@ check_formula_specials <- function(formula) {
     } else if (is.call(head) && length(head) == 3 && as.character(head[[1]])[1] %in% c("::", ":::")) {
       as.character(head[[3]])
     }
-    if (!is.null(name) && name %in% unsupported) found <<- c(found, name)
+    if (!is.null(name) && name %in% unsupported) state$found <- c(state$found, name)
     args <- as.list(expr)[-1]
     for (k in seq_along(args)) {
       if (!identical(args[[k]], quote(expr = ))) walk(args[[k]])
     }
   }
   walk(formula[[length(formula)]])
-  if (length(found)) {
+  if (length(state$found)) {
     stop(
       "strata() and offset() are not supported in the formula (found ",
-      paste0(unique(found), "()", collapse = ", "), "): coxnet() would fit `strata()` as penalized ",
+      paste0(unique(state$found), "()", collapse = ", "), "): coxnet() would fit `strata()` as penalized ",
       "indicator columns and drop `offset()`, so the model would not be the one the formula describes. ",
       "Remove them, or use survival::coxph() for stratified models and offsets.",
       call. = FALSE

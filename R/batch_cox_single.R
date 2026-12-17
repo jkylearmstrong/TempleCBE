@@ -13,7 +13,7 @@
 #' once). Features that failed or have no p-value are left out of the adjustment, so `p_adj` is
 #' adjusted over the fitted features only.
 #'
-#' @param data A data frame.
+#' @inheritParams balance_smd
 #' @param time,status Names of the follow-up time and event columns (event 1/`TRUE`, censored 0/`FALSE`).
 #' @param features Character vector of feature columns.
 #' @param time_start Optional name of a start-time column for start-stop (counting process) data;
@@ -94,12 +94,13 @@ batch_cox_single <- function(data,
     } else {
       survival::Surv(.start, .time, .status) ~ .feat
     }
-    warns <- character()
+    state <- new.env(parent = emptyenv())
+    state$warns <- character()
     res <- tryCatch({
       withCallingHandlers(
         survival::coxph(f, data = d),
         warning = function(w) {
-          warns <<- c(warns, conditionMessage(w))
+          state$warns <- c(state$warns, conditionMessage(w))
           invokeRestart("muffleWarning")
         }
       )
@@ -141,7 +142,7 @@ batch_cox_single <- function(data,
       },
       n = res$n, n_events = res$nevent,
       status = ifelse(is.na(est), "not estimable", "ok"),
-      warning = paste(unique(warns), collapse = "; ")
+      warning = paste(unique(state$warns), collapse = "; ")
     )
   }
 

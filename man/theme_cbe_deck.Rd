@@ -15,3 +15,8 @@ A ggplot2 theme object
 \description{
 Optimized for slides (PowerPoint/Keynote) with larger typography and bottom legend.
 }
+\examples{
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() +
+  theme_cbe_deck()
+}

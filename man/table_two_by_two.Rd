@@ -47,3 +47,6 @@ marginal totals, odds ratio estimates, confidence intervals, and exact test p-va
 If any cell count is zero, it automatically defaults to the mid-p version of
 Central Fisher's exact test (\code{midp = TRUE}).
 }
+\examples{
+table_two_by_two(mtcars, row_var = "am", col_var = "vs")
+}

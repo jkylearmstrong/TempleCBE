@@ -100,9 +100,10 @@ audit_render_parity <- function(pdf_path,
   pdf <- .rp_read_pdf(pdf_path)
   docx <- .rp_read_docx(docx_path, docx_limits)
 
-  findings <- list()
+  state <- new.env(parent = emptyenv())
+  state$findings <- list()
   add <- function(check, severity, location, detail) {
-    findings[[length(findings) + 1L]] <<- tibble::tibble(
+    state$findings[[length(state$findings) + 1L]] <- tibble::tibble(
       check = check, severity = severity, location = location, detail = detail
     )
   }
@@ -123,8 +124,8 @@ audit_render_parity <- function(pdf_path,
     for (f in .rp_number_findings(docx$text, pdf$number_text)) add("numbers", "warning", f$location, f$detail)
   }
 
-  out <- if (length(findings)) {
-    dplyr::bind_rows(findings)
+  out <- if (length(state$findings)) {
+    dplyr::bind_rows(state$findings)
   } else {
     tibble::tibble(check = character(), severity = character(), location = character(), detail = character())
   }

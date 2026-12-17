@@ -36,6 +36,14 @@ Visualizes the relationship between elastic net mixing parameter `alpha` and
 Integrated Brier Score across resampling folds, overlaying the fitted line
 from [fit_ibs_mixed_model()] and its dynamic equation.
 }
+\examples{
+df <- data.frame(
+  inner_resamples_splits = rep(c("Fold1", "Fold2", "Fold3"), each = 3),
+  alpha = rep(c(0.2, 0.5, 0.8), times = 3),
+  IBS = c(0.18, 0.16, 0.17, 0.20, 0.19, 0.18, 0.17, 0.15, 0.16)
+)
+plot_tune_alpha_ibs(df)
+}
 \seealso{
 [fit_ibs_mixed_model()], [plot_tune_lambda_ibs()], [plot_tune_coef_boxplot()]
 }

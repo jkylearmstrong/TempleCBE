@@ -4,6 +4,8 @@
 #' distributions (ECDF, Kolmogorov-Smirnov tests, ridgeline density plots) and
 #' benchmarking numeric imputation algorithms via Relative Squared Error (RSE).
 #'
+#' @return None; this topic documents the imputation diagnostics function family.
+#'   See the individual functions for return values.
 #' @name imputation_diagnostics
 NULL
 
@@ -194,6 +196,10 @@ test_imputed_distributions <- function(orig, imp, cols) {
 #' @param cols Character vector of variable names to compare.
 #' @return A `ggplot2` object.
 #' @export
+#' @examples
+#' orig <- data.frame(x = c(1.2, NA, 3.4, NA, 2.1, 4.0))
+#' imp  <- data.frame(x = c(1.2, 2.5, 3.4, 2.8, 2.1, 4.0))
+#' plot_imputed_ridgeline(orig, imp, cols = "x")
 plot_imputed_ridgeline <- function(orig, imp, cols) {
   if (!requireNamespace("ggridges", quietly = TRUE)) {
     stop("Package \"ggridges\" is required for plot_imputed_ridgeline().", call. = FALSE)
@@ -239,9 +245,7 @@ plot_imputed_ridgeline <- function(orig, imp, cols) {
 #' @param methods Imputation methods to benchmark: `"mean"`, `"median"`, and/or `"knn"`.
 #' @param prop_mask Proportion of observed values to artificially mask (default 0.15).
 #' @param seed Random seed for reproducible masking.
-#' @param checkpoint_dir Optional directory path where per-task checkpoints are stored.
-#' @param shard Optional shard specification (e.g. `c(1, 2)`) for distributed computation.
-#' @param checkpoint_mismatch Action on mismatch: `"recompute"`, `"overwrite"`, or `"error"`.
+#' @inheritParams tune_best_glmnet_workflow
 #' @return A tibble ranking the imputation methods by RSE and MAE across variables.
 #' @export
 tune_impute_numeric <- function(data,

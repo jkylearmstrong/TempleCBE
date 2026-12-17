@@ -39,12 +39,13 @@ fingerprint_value_hash <- function(x) {
 #' @keywords internal
 #' @noRd
 namespaced_references <- function(expr) {
-  found <- character()
+  state <- new.env(parent = emptyenv())
+  state$found <- character()
   walk <- function(e) {
     if (is.call(e) || is.pairlist(e) || is.expression(e)) {
       if (is.call(e) && length(e) == 3L &&
             (identical(e[[1]], as.name("::")) || identical(e[[1]], as.name(":::")))) {
-        found <<- c(found, paste0(as.character(e[[2]]), "::", as.character(e[[3]])))
+        state$found <- c(state$found, paste0(as.character(e[[2]]), "::", as.character(e[[3]])))
         return(invisible())
       }
       parts <- as.list(e)
@@ -58,7 +59,7 @@ namespaced_references <- function(expr) {
     invisible()
   }
   walk(expr)
-  unique(found)
+  unique(state$found)
 }
 
 #' Names a Function Body Assigns With `<<-`
@@ -71,7 +72,8 @@ namespaced_references <- function(expr) {
 #' @keywords internal
 #' @noRd
 superassigned_names <- function(expr) {
-  found <- character()
+  state <- new.env(parent = emptyenv())
+  state$found <- character()
   root_name <- function(lhs) {
     while (is.call(lhs)) lhs <- lhs[[2]]
     if (is.symbol(lhs)) as.character(lhs) else NULL
@@ -79,7 +81,7 @@ superassigned_names <- function(expr) {
   walk <- function(e) {
     if (is.call(e) || is.pairlist(e) || is.expression(e)) {
       if (is.call(e) && identical(e[[1]], as.name("<<-")) && length(e) == 3L) {
-        found <<- c(found, root_name(e[[2]]))
+        state$found <- c(state$found, root_name(e[[2]]))
       }
       parts <- as.list(e)
       for (i in seq_along(parts)) {
@@ -90,7 +92,7 @@ superassigned_names <- function(expr) {
     invisible()
   }
   walk(expr)
-  unique(found)
+  unique(state$found)
 }
 
 #' Environment in Which a Name Is Bound, Searching From `env`
@@ -146,24 +148,25 @@ package_env_name <- function(env) {
 #' @keywords internal
 #' @noRd
 function_globals_fingerprint <- function(f, ignore = character(), max_depth = 5L) {
-  out <- list()
-  visited <- character()
+  state <- new.env(parent = emptyenv())
+  state$out <- list()
+  state$visited <- character()
   base_envs <- list(baseenv(), .BaseNamespaceEnv)
   is_base <- function(env) any(vapply(base_envs, identical, logical(1), env))
 
   record_package <- function(pkg, name, value_fun) {
     if (identical(pkg, "base") || name %in% ignore) return(invisible())
     key <- paste0("pkg:", pkg, "::", name)
-    if (!is.null(out[[key]])) return(invisible())
-    out[[key]] <<- tryCatch(fingerprint_value_hash(value_fun()), error = function(e) "<unavailable>")
+    if (!is.null(state$out[[key]])) return(invisible())
+    state$out[[key]] <- tryCatch(fingerprint_value_hash(value_fun()), error = function(e) "<unavailable>")
     invisible()
   }
 
   visit <- function(fn, path, depth) {
     if (!is.function(fn) || is.primitive(fn) || depth > max_depth) return(invisible())
     addr <- rlang::obj_address(fn)
-    if (addr %in% visited) return(invisible())
-    visited <<- c(visited, addr)
+    if (addr %in% state$visited) return(invisible())
+    state$visited <- c(state$visited, addr)
     env <- environment(fn)
     if (is.null(env)) return(invisible())
 
@@ -195,16 +198,16 @@ function_globals_fingerprint <- function(f, ignore = character(), max_depth = 5L
       }
       key <- paste0(path, "$", g)
       if (!isTRUE(got$ok)) {
-        out[[key]] <<- "<unavailable>"
+        state$out[[key]] <- "<unavailable>"
         next
       }
       # An environment (or R6 object) usually holds mutable state -- a cache,
       # a counter, a logger -- so its contents are not hashed.
       if (is.environment(val)) {
-        out[[key]] <<- "<environment>"
+        state$out[[key]] <- "<environment>"
         next
       }
-      out[[key]] <<- fingerprint_value_hash(val)
+      state$out[[key]] <- fingerprint_value_hash(val)
       if (is.function(val)) visit(val, key, depth + 1L)
     }
 
@@ -216,8 +219,8 @@ function_globals_fingerprint <- function(f, ignore = character(), max_depth = 5L
   }
 
   visit(f, ".f", 0L)
-  if (length(out) == 0L) return(list())
-  out[order(names(out))]
+  if (length(state$out) == 0L) return(list())
+  state$out[order(names(state$out))]
 }
 
 #' File-Safe, Unique Checkpoint Keys

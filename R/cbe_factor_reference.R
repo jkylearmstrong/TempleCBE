@@ -17,6 +17,8 @@
 #'   the chosen reference level.
 #' @seealso [cox_single()], [cox_multi()]
 #' @export
+#' @examples
+#' relevel_factor(factor(c("low", "medium", "high")), ref_level = "medium")
 relevel_factor <- function(x, ref_level = NULL) {
   f <- if (is.factor(x)) x else as.factor(x)
 

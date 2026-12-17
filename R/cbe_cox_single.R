@@ -32,6 +32,10 @@ NULL
 #' @seealso [cox_multi()], [cox_check()], [km_single()], [cbe_cox_table()],
 #'   [plot_cox_forest()], [plot_cox_survival()], [plot_cox_marginal()]
 #' @export
+#' @examples
+#' df <- transform(survival::lung, outcome = survival::Surv(time, status))
+#' fit <- cox_single(df, feature = "age")
+#' fit
 cox_single <- function(data, outcome = "outcome", feature, conf_level = 0.95, ...) {
   if (!is.numeric(conf_level) || length(conf_level) != 1L || is.na(conf_level) || conf_level <= 0 || conf_level >= 1) {
     stop("`conf_level` must be a single number between 0 and 1.", call. = FALSE)
@@ -198,7 +202,11 @@ cox_single <- function(data, outcome = "outcome", feature, conf_level = 0.95, ..
 #'
 #' @param x Object of class \code{cbe_cox}
 #' @param ... Additional arguments (unused)
+#' @return Invisibly returns the input \code{x} object.
 #' @export
+#' @examples
+#' df <- transform(survival::lung, outcome = survival::Surv(time, status))
+#' print(cox_single(df, feature = "age"))
 print.cbe_cox <- function(x, ...) {
   cat("=======================================================\n")
   cat(sprintf("Cox PH Model for: %s (%s)\n", x$var_label, x$feature))

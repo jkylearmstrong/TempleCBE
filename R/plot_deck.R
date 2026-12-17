@@ -45,6 +45,9 @@ NULL
 #' @return A ggplot2 object, or (with `risk_table = TRUE`) a `ggsurvfit` plot that draws the risk table
 #'   under the curve when printed.
 #' @export
+#' @examples
+#' lung2 <- transform(survival::lung, status = status - 1)
+#' plot_survival_km(lung2, time_col = "time", status_col = "status", group_col = "sex")
 plot_survival_km <- function(data,
                              time_col,
                              status_col,
@@ -154,6 +157,14 @@ plot_survival_km <- function(data,
 #'   error of the mean; prefer a quantile ribbon with the median.
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   time = rep(1:4, each = 4),
+#'   group = rep(c("Survived", "Died"), each = 2, times = 4),
+#'   value = c(1.0, 1.1, 1.2, 1.4, 1.1, 1.0, 1.5, 1.7,
+#'             1.2, 1.1, 1.8, 2.0, 1.1, 1.2, 2.1, 2.3)
+#' )
+#' plot_dynamic_trajectory(df, value_col = "value", time_col = "time", group_col = "group")
 plot_dynamic_trajectory <- function(data,
                                     value_col,
                                     time_col,
@@ -313,6 +324,12 @@ plot_dynamic_trajectory <- function(data,
 #' @param base_size Base font size (default: 13).
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   group = c("Survived", "Survived", "Died", "Died"),
+#'   value = c(1.2, 1.4, 2.1, 2.5)
+#' )
+#' plot_group_comparison(df, value_col = "value", group_col = "group")
 plot_group_comparison <- function(data,
                                   value_col,
                                   group_col,
@@ -367,6 +384,13 @@ plot_group_comparison <- function(data,
 #' @param base_size Base font size (default: 13).
 #' @return A ggplot2 object.
 #' @export
+#' @examples
+#' df <- data.frame(
+#'   parameter = c("pH", "pH", "Lactate", "Lactate"),
+#'   pct = c(0.05, 0.12, 0.08, 0.20),
+#'   method = c("OSM3/Spin", "ABL", "OSM3/Spin", "ABL")
+#' )
+#' plot_missingness(df)
 plot_missingness <- function(data,
                              base_size = 13) {
   p <- ggplot2::ggplot(data, ggplot2::aes(x = .data$parameter, y = .data$pct, fill = .data$method)) +
@@ -414,6 +438,8 @@ plot_missingness <- function(data,
 #'   \item{has_zero}{Logical indicating whether any table cell had zero count.}
 #'   \item{note}{Formatted institutional table note.}
 #' @export
+#' @examples
+#' table_two_by_two(mtcars, row_var = "am", col_var = "vs")
 table_two_by_two <- function(data, row_var, col_var, row_label = row_var, col_label = col_var,
                              midp = NULL, conf.level = 0.95) {
   d <- data |> dplyr::filter(!is.na(.data[[row_var]]), !is.na(.data[[col_var]]))

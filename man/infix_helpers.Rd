@@ -48,3 +48,7 @@ A logical vector.
 A small family of \code{grepl()}/\code{\%in\%} wrappers as base functions
 and matching infix operators.
 }
+\examples{
+c("apple", "Banana", "cherry") \%ilike\% "an"
+c("a", "b", "c") \%!in\% c("b", "d")
+}

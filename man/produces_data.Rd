@@ -15,3 +15,7 @@ Logical.
 \description{
 Check if a FileOutputs object produces datasets (outputs an rds, xlsx, etc. file)
 }
+\examples{
+mod <- FileOutputs("m", "m.qmd", output = list(FilePath("out", "res.rds")))
+produces_data(mod)
+}

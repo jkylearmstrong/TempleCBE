@@ -62,12 +62,13 @@ NULL
 
 # fits one version of the model; `fit_fun(df)` returns a fitted model, `extract(fit)` a coefficient matrix
 .coef_screen_fit <- function(df, feature, var_label, scale, conf_level, fit_fun, coef_fun) {
-  warns <- character()
+  state <- new.env(parent = emptyenv())
+  state$warns <- character()
   fit <- tryCatch(
     withCallingHandlers(
       fit_fun(df),
       warning = function(w) {
-        warns <<- c(warns, conditionMessage(w))
+        state$warns <- c(state$warns, conditionMessage(w))
         invokeRestart("muffleWarning")
       }
     ),
@@ -93,7 +94,7 @@ NULL
     term = rownames(cm), estimate = unname(est), std.error = unname(se), statistic = unname(stat),
     p.value = unname(p), conf.low = unname(est - z * se), conf.high = unname(est + z * se),
     n = nrow(df), status = ifelse(is.na(est), "not estimable", "ok"),
-    warning = paste(unique(warns), collapse = "; ")
+    warning = paste(unique(state$warns), collapse = "; ")
   )
 }
 

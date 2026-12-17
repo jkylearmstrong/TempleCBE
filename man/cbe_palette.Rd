@@ -9,6 +9,9 @@ An object of class \code{character} of length 7.
 \usage{
 cbe_palette
 }
+\value{
+A named character vector of 7 hex color codes.
+}
 \description{
 Official and complementary colors for CBE publications and slide decks.
 }

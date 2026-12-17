@@ -39,3 +39,8 @@ A ggplot2 object.
 Plots a continuous predictor against a model-derived curve, with a 95% CI band and,
 for \code{scale = "prob"}, overlaid actual binary event observations.
 }
+\examples{
+lung2 <- transform(survival::lung, status = status - 1)
+fit <- survival::coxph(survival::Surv(time, status) ~ age, data = lung2)
+plot_cox_marginal(fit, lung2, feature = "age")
+}
