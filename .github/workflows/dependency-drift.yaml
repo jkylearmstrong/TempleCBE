@@ -66,7 +66,7 @@ jobs:
 
       # upgrade = TRUE: also take what CRAN released since the image was built; no cache, so a
       # cached library never hides a new release
-      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           extra-packages: any::rcmdcheck
           needs: check
@@ -84,7 +84,7 @@ jobs:
           print(data.frame(package = pk, version = v), row.names = FALSE)
         shell: Rscript {0}
 
-      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           upload-snapshots: true
           args: 'c("--no-manual")'
@@ -109,10 +109,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
 
       # keep in step with Depends: R (>= ...) in DESCRIPTION
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           r-version: '4.4'
           use-public-rspm: true
@@ -129,7 +129,7 @@ jobs:
           cat("DESCRIPTION floor", floor, "- testing", R.version.string, "\n")
         shell: Rscript {0}
 
-      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           dependencies: '"hard"'
           extra-packages: |
@@ -155,7 +155,7 @@ jobs:
           }
         shell: Rscript {0}
 
-      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           upload-snapshots: true
           args: 'c("--no-manual", "--ignore-vignettes")'
