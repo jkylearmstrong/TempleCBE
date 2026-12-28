@@ -10,7 +10,7 @@ ARG TARGETARCH
 ENV RENV_VERSION=${RENV_VERSION}
 
 # System libraries: TempleCBE deps (pdftools/r2rtf/graphics) + doc rendering toolchain
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
     cmake \
