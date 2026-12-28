@@ -9,6 +9,10 @@
 * Wrapped `print.nested_survival_run()`'s delegated return in `invisible()` so the `print` method explicitly returns `invisible(x)` for static analysis.
 * Single-quoted `'tidymodels'` and `'reticulate'` in `DESCRIPTION`.
 
+## Continuous integration
+
+* **Docker images get current Ubuntu security fixes.** `Dockerfile` and `Dockerfile.ci` now run `apt-get upgrade`, so packages that come with the `rocker/r-ver` base image are updated too. The upgrade layer is rebuilt once per ISO week (`APT_WEEK` in `docker-publish.yml`, `CRAN_WEEK` in `ci-image.yml`) instead of being reused from the layer cache: the image published on 2026-12-17 still contained system packages installed on 2026-10-29.
+
 # TempleCBE 0.15.0
 
 ## New features

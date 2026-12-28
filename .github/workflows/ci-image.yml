@@ -82,8 +82,8 @@ jobs:
         with:
           context: .
           file: Dockerfile.ci
-          # a new value each ISO week invalidates the layer that installs the CRAN packages, so the Monday
-          # build picks up new releases instead of reusing the cached layer
+          # a new value each ISO week invalidates the layers that install the Ubuntu and CRAN packages, so the
+          # Monday build picks up security fixes and new releases instead of reusing the cached layers
           build-args: CRAN_WEEK=${{ needs.prepare.outputs.week }}
           platforms: ${{ matrix.platform }}
           outputs: ${{ needs.prepare.outputs.publish == 'true' && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', needs.prepare.outputs.image) || 'type=cacheonly' }}
