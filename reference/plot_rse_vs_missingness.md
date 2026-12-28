@@ -1,0 +1,37 @@
+# Plot Imputation Error Against the Percent Missing
+
+Scatter of each method's relative squared error against how much of the
+variable is missing, to see whether imputation gets worse as missingness
+grows.
+
+## Usage
+
+``` r
+plot_rse_vs_missingness(data, rse_df)
+```
+
+## Arguments
+
+- data:
+
+  The data frame with the missing values (used for the percent missing
+  of each variable).
+
+- rse_df:
+
+  A \[compare_imputation_rse()\] result or anything with \`variable\`,
+  \`method\`, \`rse\`. If it has a \`pct_miss\` column that is used
+  instead of \`data\`.
+
+## Value
+
+A ggplot2 object. Variables of \`rse_df\` that are not columns of
+\`data\` are dropped with a warning.
+
+## Examples
+
+``` r
+df <- data.frame(x = c(1, NA, 3, 4), y = c(2, 4, NA, 8))
+rse <- data.frame(variable = c("x", "y"), method = c("mean", "mean"), rse = c(0.45, 0.30))
+plot_rse_vs_missingness(df, rse)
+```
