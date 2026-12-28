@@ -47,6 +47,7 @@ jobs:
       run: ${{ steps.decide.outputs.run }}
       publish: ${{ steps.decide.outputs.publish }}
       build_sha: ${{ steps.decide.outputs.build_sha }}
+      week: ${{ steps.decide.outputs.week }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -96,6 +97,7 @@ jobs:
             echo "run=$run"
             echo "publish=$publish"
             echo "build_sha=$build_sha"
+            echo "week=$(date -u +%G%V)"
             echo 'matrix={"include":[{"platform":"linux/amd64","pair":"linux-amd64","runner":"ubuntu-latest"},{"platform":"linux/arm64","pair":"linux-arm64","runner":"ubuntu-24.04-arm"}]}'
           } >> "$GITHUB_OUTPUT"
 
@@ -174,6 +176,8 @@ jobs:
         with:
           context: .
           platforms: ${{ matrix.platform }}
+          # a new value each ISO week invalidates the cached apt-get upgrade layer (see Dockerfile)
+          build-args: APT_WEEK=${{ needs.prepare.outputs.week }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: ${{ needs.prepare.outputs.publish == 'true' && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', steps.registry.outputs.images) || 'type=cacheonly' }}
           # The layer cache lives in the registry, not in the Actions cache: with mode=max it wrote

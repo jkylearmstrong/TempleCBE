@@ -10,7 +10,12 @@ ARG TARGETARCH
 ENV RENV_VERSION=${RENV_VERSION}
 
 # System libraries: TempleCBE deps (pdftools/r2rtf/graphics) + doc rendering toolchain
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+# The upgrade brings in Ubuntu security fixes released since the base image was built. APT_WEEK changes every ISO
+# week (docker-publish.yml), so that this layer is not served from the registry cache for ever; the first build of a
+# week therefore rebuilds every layer below as well.
+ARG APT_WEEK=0
+RUN echo "Ubuntu packages as of week ${APT_WEEK}" \
+  && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
     cmake \
